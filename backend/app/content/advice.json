@@ -1,0 +1,105 @@
+{
+  "_status": "DRAFT. Needs review by a dental professional before any public use. No medicines or named products on purpose.",
+  "disclaimer": "This is a screening aid, not a diagnosis. It looks at one photo and cannot see between teeth, under the gums or inside the tooth. Only a dentist can tell you what is really going on.",
+  "see_a_dentist": "If something looks or feels wrong, or you are unsure, please see a dentist.",
+  "urgent": {
+    "summary": "Facial swelling, fever, trouble swallowing or breathing, or severe pain can be signs of something that needs prompt attention. Please seek urgent medical or dental care now, rather than waiting for a photo result.",
+    "tips": []
+  },
+  "classes": {
+    "caries": {
+      "display_name": "Possible signs of tooth decay",
+      "urgency": "soon",
+      "summary": "Decay does not heal on its own, so book a dental visit in the next few weeks.",
+      "sections": {
+        "about": "Decay starts when bacteria in plaque turn sugars into acid that slowly dissolves tooth enamel. It often does not hurt at first, which is why it is easy to miss.",
+        "at_home": [
+          "Brush for two minutes, twice a day, with fluoride toothpaste. Spit out the foam but do not rinse with water straight afterwards, so the fluoride stays on your teeth longer.",
+          "Use a soft brush angled towards the gumline and cover every surface.",
+          "Clean between your teeth once a day.",
+          "Keep sugary and sticky foods and drinks to mealtimes instead of sipping or snacking all day."
+        ],
+        "avoid": [
+          "Frequent sugary snacks, sweet tea or coffee, and soft drinks between meals.",
+          "Going to bed without brushing."
+        ],
+        "see_dentist": "Decay does not heal on its own and gets deeper over time. Book a visit soon, before it reaches the nerve, which is when it starts to hurt and becomes harder to treat. Go sooner if there is pain, swelling or a bad taste."
+      }
+    },
+    "calculus": {
+      "display_name": "Possible tartar buildup",
+      "urgency": "routine",
+      "summary": "Tartar cannot be brushed off. A dentist or hygienist removes it, so mention it at your next check-up.",
+      "sections": {
+        "about": "Tartar (calculus) is plaque that has hardened onto the teeth. It is rough, often yellow or brown, and tends to collect near the gumline and behind the lower front teeth.",
+        "at_home": [
+          "Tartar cannot be brushed away at home. A dentist or hygienist removes it with a professional cleaning.",
+          "Keep brushing twice a day and cleaning between teeth daily to slow new buildup.",
+          "Tartar-control toothpaste may slow new buildup but will not remove what is already there."
+        ],
+        "avoid": [
+          "Scraping at tartar with pins, picks or DIY scalers. They can damage enamel and gums."
+        ],
+        "see_dentist": "Book a professional clean, and mention it at your next check-up at the latest. Go sooner if your gums bleed, swell or are pulling back."
+      }
+    },
+    "gingivitis": {
+      "display_name": "Possible signs of gum inflammation",
+      "urgency": "routine",
+      "summary": "This often improves with good brushing along the gumline and daily cleaning between teeth. See a dentist if gums keep bleeding or stay swollen after a couple of weeks.",
+      "sections": {
+        "about": "Gum inflammation is usually caused by plaque building up along the gumline. Gums can look red or puffy and may bleed when you brush. At this early stage it is usually reversible.",
+        "at_home": [
+          "Brush gently with a soft-bristle brush, angled at the gumline, for two minutes twice a day.",
+          "Clean between your teeth every day, with floss (wrap it in a C shape around each tooth) or small interdental brushes.",
+          "A warm salt-water rinse (half a teaspoon of salt in a glass of warm water) can feel soothing.",
+          "Keep brushing even if gums bleed. Bleeding usually settles within a week or two as the gums get healthier."
+        ],
+        "avoid": [
+          "Smoking and chewing tobacco.",
+          "Scrubbing hard, which can damage the gums."
+        ],
+        "see_dentist": "A professional clean (scale and polish) is the usual next step. Go sooner if bleeding or swelling lasts more than two weeks, gums are pulling back from the teeth, teeth feel loose, or bad breath will not go away."
+      }
+    },
+    "discoloration": {
+      "display_name": "Possible tooth discoloration",
+      "urgency": "routine",
+      "summary": "Stains can come from food, drinks, tobacco, or changes in the tooth itself. Mention it at your next check-up so a dentist can tell which.",
+      "sections": {
+        "about": "Colour changes are either on the surface (extrinsic), from food, drinks, tobacco or plaque, or inside the tooth (intrinsic), from decay, an old knock, some medicines, too much fluoride in childhood, or ageing. A photo cannot tell which.",
+        "at_home": [
+          "Brush twice a day with a soft brush and fluoride toothpaste.",
+          "Rinse your mouth with water after tea, coffee, red wine or dark fizzy drinks.",
+          "Cutting down or stopping tobacco helps a lot.",
+          "A professional clean removes most surface stains."
+        ],
+        "avoid": [
+          "DIY whitening with charcoal powder, baking soda scrubs or lemon juice. They wear down enamel.",
+          "Frequent sipping of staining drinks through the day."
+        ],
+        "see_dentist": "Mention it at your next check-up so a dentist can tell which kind it is. Go sooner if a single tooth changes colour (especially turning dark or grey after a knock), or if you notice brown spots, pits or sensitivity, which can be decay."
+      }
+    },
+    "ulcer": {
+      "display_name": "Possible mouth ulcer",
+      "urgency": "soon",
+      "summary": "Most mouth ulcers heal within about two weeks. See a dentist or doctor if one lasts longer than that, keeps coming back, or is unusually painful.",
+      "sections": {
+        "about": "Most mouth ulcers are small, painful sores that appear on their own or after a bite, a rough tooth edge or a burn. Most heal by themselves within one to two weeks.",
+        "at_home": [
+          "Rinse with warm salt water (half a teaspoon of salt in a glass of warm water) a few times a day.",
+          "Choose soft, cool, bland foods while it heals.",
+          "Brush gently around the sore with a soft brush and keep the rest of your mouth clean.",
+          "Drink plenty of water."
+        ],
+        "avoid": [
+          "Spicy, salty and acidic foods such as citrus and tomato.",
+          "Very hot drinks and hard, sharp or crunchy foods.",
+          "Poking or picking at the sore."
+        ],
+        "see_dentist": "See a dentist or doctor if it has not healed after two weeks, keeps coming back, is unusually large or very painful, or comes with fever. A sore that is still there after three weeks should always be checked."
+      }
+    }
+  }
+}

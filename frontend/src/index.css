@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:focus-visible { outline: 3px solid #0b5f58; outline-offset: 2px; }
+h1:focus { outline: none; }

@@ -1,0 +1,174 @@
+{
+  "app": {
+    "name": "Dental Screening"
+  },
+  "common": {
+    "start": "Start",
+    "continue": "Continue",
+    "skip": "Skip this question",
+    "retake": "Retake",
+    "tryAgain": "Try again",
+    "startOver": "Start over",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "footer": {
+    "disclaimer": "This is a screening aid, not a diagnosis. It cannot replace a dentist.",
+    "seeDentist": "If something looks or feels wrong, or you are unsure, please see a dentist."
+  },
+  "landing": {
+    "title": "A quick look at your teeth",
+    "what": "Take a photo of your teeth and get a general idea of what to watch for and how soon to see a dentist.",
+    "whatNot": "It is a screening aid, not a diagnosis, and it does not replace a dentist.",
+    "privacy": "Your photo is analysed and not stored. We do not use trackers.",
+    "consent": "I understand this is a screening aid, not a diagnosis, and I agree to my photo being analysed.",
+    "consentRequired": "Tick the box to continue."
+  },
+  "capture": {
+    "title": "Take a photo",
+    "guideIntro": "For the best result:",
+    "guide": [
+      "Use good light, such as daylight or a bright room",
+      "Open wide so the teeth or gums are clearly visible",
+      "Hold the phone steady and wait for it to focus",
+      "Photograph one area at a time"
+    ],
+    "camera": "Take a photo",
+    "upload": "Choose from gallery or files",
+    "preparing": "Preparing your photo…",
+    "previewTitle": "Check your photo",
+    "previewAlt": "The photo you selected",
+    "use": "Use this photo",
+    "unreadable": "That file could not be opened as a photo. Please try a different one."
+  },
+  "redflag": {
+    "title": "One quick question",
+    "question": "Do you have facial swelling, fever, trouble swallowing or breathing, or severe pain?",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "This is optional, but it helps us give safer advice.",
+    "urgentTitle": "Please get urgent care",
+    "urgentBody": "These can be signs of something that needs prompt attention. Please contact a doctor or dentist, or go to an emergency department, now. A photo result should not delay that.",
+    "continueAnyway": "Continue to the photo result"
+  },
+  "analyzing": {
+    "title": "Looking at your photo",
+    "body": "This usually takes a few seconds. Your photo is not stored."
+  },
+  "result": {
+    "title": "Your screening result",
+    "photoAlt": "Your photo",
+    "heatmapOn": "Show areas the tool focused on",
+    "heatmapLabel": "Areas the tool focused on",
+    "heatmapStrength": "Heatmap strength",
+    "heatmapNote": "This shows where the tool looked. It is not an exact outline of a problem.",
+    "confidence": "Model confidence",
+    "confidenceNote": "How strongly the tool favours this result. It is not a medical probability.",
+    "others": "Other possibilities",
+    "othersNone": "No other possibilities to show.",
+    "urgentBanner": "You told us about symptoms that need prompt attention. Please get urgent care, whatever this result says.",
+    "adviceTitle": "What you can do",
+    "about": "What this is",
+    "atHome": "Looking after it at home",
+    "avoid": "Best avoided",
+    "seeDentist": "When to see a dentist"
+  },
+  "urgency": {
+    "routine": "Routine",
+    "soon": "See a dentist soon",
+    "urgent": "Urgent: get care now",
+    "routineHint": "Mention it at your next check-up.",
+    "soonHint": "Book a visit in the next few weeks.",
+    "urgentHint": "Please seek care today."
+  },
+  "labels": {
+    "calculus": "Tartar buildup",
+    "caries": "Tooth decay",
+    "discoloration": "Tooth discoloration",
+    "gingivitis": "Gum inflammation",
+    "ulcer": "Mouth ulcer"
+  },
+  "quality": {
+    "too_small": "The image is too small. Please use a larger photo.",
+    "too_blurry": "The photo looks blurry. Hold the phone steady and tap to focus.",
+    "too_dark": "The photo is too dark. Try again in better light.",
+    "too_bright": "The photo is too bright. Avoid flash glare and direct sunlight."
+  },
+  "problems": {
+    "poor_quality": {
+      "title": "Let’s retake that photo",
+      "body": "The tool could not read this photo well enough to say anything useful."
+    },
+    "inconclusive": {
+      "title": "The tool could not tell",
+      "body": "It could not recognise a clear sign in this photo. That does not mean everything is fine. Try a closer, brighter, sharper photo of one area, and see a dentist if you are worried."
+    },
+    "network": {
+      "title": "No connection",
+      "body": "We could not reach the service. Check your internet connection and try again. Your photo is still here."
+    },
+    "timeout": {
+      "title": "That took too long",
+      "body": "The connection may be slow. Please try again. Your photo is still here."
+    },
+    "server": {
+      "title": "Something went wrong on our side",
+      "body": "The service had a problem. Please try again in a moment."
+    },
+    "rate_limited": {
+      "title": "Too many tries",
+      "body": "Please wait a minute, then try again."
+    },
+    "bad_image": {
+      "title": "We could not use that photo",
+      "body": "Please take a new photo and try again."
+    },
+    "too_large": {
+      "title": "That photo is too large",
+      "body": "Please take a new photo and try again."
+    },
+    "unsupported": {
+      "title": "That file type is not supported",
+      "body": "Please use a JPEG, PNG or WebP photo."
+    },
+    "unreadable": {
+      "title": "We could not read that photo",
+      "body": "The file may be damaged. Please take a new photo and try again."
+    }
+  },
+  "retakeTips": {
+    "title": "Tips for a better photo",
+    "items": [
+      "Use daylight or a bright room, and avoid flash glare",
+      "Hold the phone steady and tap the screen to focus",
+      "Fill the frame with one area of teeth or gums",
+      "Open wide and keep your lips and tongue out of the way"
+    ]
+  },
+  "banner": {
+    "text": "Educational triage only. Not a medical diagnosis. Consult a licensed dentist immediately for pain, bleeding, or persistent lesions."
+  },
+  "clinics": {
+    "title": "Find a dentist near you",
+    "intro": "Share your location to see nearby dental clinics. Your location is used only for this search and is not stored.",
+    "mapNote": "The map and clinic list come from OpenStreetMap, whose coverage varies by area.",
+    "find": "Find dentists near me",
+    "locating": "Getting your location…",
+    "loading": "Looking for clinics…",
+    "denied": "Location access was blocked. You can allow it in your browser settings, or search on the map instead.",
+    "unavailable": "Your location could not be found. You can search on the map instead.",
+    "timeout": "Finding your location took too long. Please try again, or search on the map instead.",
+    "unsupported": "This browser cannot share a location. You can search on the map instead.",
+    "error": "We could not load clinics right now. You can search on the map instead.",
+    "within": "Within {{km}} km",
+    "none": "No clinics found nearby.",
+    "searchMaps": "Search on Google Maps",
+    "directions": "Directions",
+    "call": "Call",
+    "website": "Website",
+    "mapLabel": "Map of dental clinics near you",
+    "you": "You are here",
+    "retry": "Try again",
+    "list": "Nearby clinics"
+  }
+}
