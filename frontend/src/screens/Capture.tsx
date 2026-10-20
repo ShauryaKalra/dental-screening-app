@@ -37,10 +37,10 @@ export default function Capture({ photo, onPhoto, onUse, onRetake }: {
   if (photo) {
     return (
       <Screen title={t("capture.previewTitle")} headingRef={ref}>
-        <img src={photo.url} alt={t("capture.previewAlt")} className="max-h-[60vh] w-full rounded-2xl bg-slate-200 object-contain" />
-        <div className="flex flex-col gap-3 sm:flex-row-reverse">
-          <Button onClick={onUse} className="sm:flex-1">{t("capture.use")}</Button>
-          <Button variant="secondary" onClick={onRetake} className="sm:flex-1">{t("common.retake")}</Button>
+        <img src={photo.url} alt={t("capture.previewAlt")} className="max-h-[60vh] w-full rounded border border-ink bg-enamel object-contain p-2" />
+        <div className="flex flex-col gap-3 sm:flex-row-reverse sm:justify-end">
+          <Button onClick={onUse} className="sm:min-w-44">{t("capture.use")}</Button>
+          <Button variant="secondary" onClick={onRetake} className="sm:min-w-44">{t("common.retake")}</Button>
         </div>
       </Screen>
     );
@@ -48,10 +48,10 @@ export default function Capture({ photo, onPhoto, onUse, onRetake }: {
   return (
     <Screen title={t("capture.title")} headingRef={ref}>
       <Card>
-        <p className="font-semibold">{t("capture.guideIntro")}</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          {(t("capture.guide", { returnObjects: true }) as string[]).map((g) => <li key={g}>{g}</li>)}
-        </ul>
+        <p className="label">{t("capture.guideIntro")}</p>
+        <ol className="mt-3 space-y-2">
+          {(t("capture.guide", { returnObjects: true }) as string[]).map((g, i) => <li key={g} className="flex gap-3"><span aria-hidden className="label pt-1">{String(i + 1).padStart(2, "0")}</span>{g}</li>)}
+        </ol>
       </Card>
       <input ref={camera} type="file" accept="image/*" capture="environment" onChange={onChange} className="sr-only" tabIndex={-1} aria-hidden />
       <input ref={gallery} type="file" accept="image/*" onChange={onChange} className="sr-only" tabIndex={-1} aria-hidden />
@@ -60,7 +60,7 @@ export default function Capture({ photo, onPhoto, onUse, onRetake }: {
         <Button variant="secondary" onClick={() => gallery.current?.click()} disabled={busy}><ImageIcon />{t("capture.upload")}</Button>
       </div>
       <p role="status" aria-live="polite" className="min-h-6">{busy ? t("capture.preparing") : ""}</p>
-      {error && <p role="alert" className="font-semibold text-red-800">{t("capture.unreadable")}</p>}
+      {error && <p role="alert" className="font-semibold text-persimmon">{t("capture.unreadable")}</p>}
     </Screen>
   );
 }

@@ -157,3 +157,21 @@ def test_decompression_bomb_gets_422(client):
     Image.new("L", (11000, 10000)).save(buf, "PNG")
     r = post(client, buf.getvalue(), name="a.png", mime="image/png")
     assert r.status_code == 422
+
+
+def test_policy_version_and_contribute_field(client):
+    assert client.get("/api/policy-version").json() == {"policy_version": "draft-0"}
+    body = post(client, make_jpeg(), contribute=True).json()
+    assert body["deletion_code"] is None            # storage arrives in phase 4
+
+
+def test_unhandled_error_uses_error_shape(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app import main
+    from backend.app.config import Settings
+    app = main.create_app(Settings(rate_limit_per_min=10_000))
+    with TestClient(app, raise_server_exceptions=False) as c:
+        monkeypatch.setattr(main.quality, "check", lambda *a: 1 / 0)
+        r = post(c, make_jpeg())
+    assert r.status_code == 500 and r.json()["error"]["code"] == "server_error"

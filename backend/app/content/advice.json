@@ -100,6 +100,23 @@
         ],
         "see_dentist": "See a dentist or doctor if it has not healed after two weeks, keeps coming back, is unusually large or very painful, or comes with fever. A sore that is still there after three weeks should always be checked."
       }
+    },
+    "healthy": {
+      "display_name": "No clear signs found",
+      "urgency": "routine",
+      "summary": "The tool did not find clear signs of the things it looks for in this photo. That does not mean everything is fine, because a photo cannot show everything.",
+      "sections": {
+        "about": "This result means nothing stood out in this one photo. The tool cannot see between teeth, under the gums, inside the tooth or the roots, where many problems start.",
+        "at_home": [
+          "Brush twice a day with a soft brush and fluoride toothpaste.",
+          "Clean between your teeth once a day.",
+          "Limit sugary snacks and drinks, especially between meals."
+        ],
+        "avoid": [
+          "Treating this result as a reason to skip your regular dental check-ups."
+        ],
+        "see_dentist": "Keep up regular check-ups. See a dentist sooner if there is pain, bleeding gums, a sore that does not heal, or anything that looks or feels wrong."
+      }
     }
   }
 }

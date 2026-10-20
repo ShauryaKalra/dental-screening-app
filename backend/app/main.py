@@ -7,7 +7,6 @@ import time
 import uuid
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -15,23 +14,51 @@ import httpx
 import numpy as np
 import starlette.formparsers
 import torch
-from fastapi import FastAPI, Form, Query, Request, UploadFile
+from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, Field
+from sqlmodel import Session
 
 from ml.gradcam import gradcam
+from ml.labels import NO_ADVICE
 from ml.model import load_checkpoint
 from ml.preprocess import open_image, to_tensor
+from ml.registry import ensure_baseline, resolve_model
 
-from . import quality
-from .clinics import ClinicLocator
+from . import contributions, monitor, quality, reviewer
+from .clinics import ClinicService, choose_provider
 from .config import Settings
+from .db import make_engine, migrate
+from .geocode import GeocodeError, Geocoder
+from .storage import make_storage
 
 log = logging.getLogger("dental")
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
 MULTIPART_OVERHEAD = 64 * 1024
+JSON_BODY_MAX = 4096
+
+
+class ClinicRequest(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    radius_m: int = Field(default=5000, ge=500, le=25_000)
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class ConsentRequest(BaseModel):
+    policy_version: str = Field(min_length=1, max_length=40)
+    purposes: list[str] = Field(min_length=1, max_length=4)
+
+
+class DeleteRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=64)
+
+
+class GeocodeRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=100)
 
 
 def api_error(status: int, code: str, message: str) -> JSONResponse:
@@ -80,6 +107,8 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
     starlette.formparsers.MultiPartParser.spool_max_size = cfg.max_upload_bytes + MULTIPART_OVERHEAD
     advice = json.loads(cfg.advice_path.read_text())
     limiter = RateLimiter(cfg.rate_limit_per_min)
+    delete_limiter = RateLimiter(cfg.delete_rate_limit_per_min)      # much tighter: deletion codes must not be guessable by trial
+    logging.getLogger("httpx").setLevel(logging.WARNING)      # httpx logs full request URLs, which can carry a typed place name
 
     def advice_for(label: str) -> dict:
         entry = advice["classes"][label]
@@ -87,18 +116,26 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        model, classes, img_size = load_checkpoint(cfg.model_path)
+        ckpt_path, version = resolve_model(cfg)          # ACTIVE_MODEL, else the registry pointer, else the original checkpoint
+        model, classes, img_size = load_checkpoint(ckpt_path)
         for p in model.parameters():
             p.requires_grad_(True)       # required by Grad-CAM; the prediction path runs under no_grad
-        missing = set(classes) - set(advice["classes"])
+        missing = set(classes) - set(advice["classes"]) - NO_ADVICE
         if missing:
             raise RuntimeError(f"advice.json has no entry for: {sorted(missing)}")
         app.state.model, app.state.classes, app.state.img_size = model, classes, img_size
+        migrate(cfg.database_url)
+        app.state.engine = make_engine(cfg.database_url)
+        app.state.storage = make_storage(cfg.storage_backend, cfg.storage_dir, cfg.s3_bucket, cfg.s3_endpoint_url, cfg.s3_region, cfg.s3_kms_key_id)
         client = http_client or httpx.AsyncClient(timeout=12, headers={"User-Agent": "dental-screening/0.1 (educational project)"})
-        app.state.clinics = ClinicLocator(client, cfg.overpass_url)
-        app.state.version = cfg.model_version or (
-            f"{cfg.model_path.stem}-{datetime.fromtimestamp(cfg.model_path.stat().st_mtime):%Y-%m}")
+        app.state.clinics = ClinicService(choose_provider(cfg.clinic_provider, client, cfg.google_places_api_key, cfg.overpass_url),
+                                          cfg.clinic_cache_ttl_s)
+        app.state.geocoder = Geocoder(client, cfg.geocode_url, cfg.geocode_country)
+        app.state.version = version
+        with Session(app.state.engine) as s:
+            ensure_baseline(s, cfg)
         yield
+        app.state.engine.dispose()
         if http_client is None:
             await client.aclose()
 
@@ -113,7 +150,10 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
             length = request.headers.get("content-length")
             if length is None or not length.isdigit():
                 return api_error(400, "length_required", "The request must declare its size.")
-            if int(length) > cfg.max_upload_bytes + MULTIPART_OVERHEAD:
+            if request.url.path != "/api/analyze":
+                if int(length) > JSON_BODY_MAX:
+                    return api_error(413, "too_large", "That request is too large.")
+            elif int(length) > cfg.max_upload_bytes + MULTIPART_OVERHEAD:
                 return api_error(413, "too_large", f"The image is larger than {cfg.max_upload_bytes // (1024 * 1024)} MB.")
         return await call_next(request)
 
@@ -121,19 +161,50 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
     async def validation_error(_: Request, exc: RequestValidationError):
         return api_error(400, "bad_request", "The request was missing the image or was malformed.")
 
+    @app.exception_handler(Exception)
+    async def unhandled(_: Request, exc: Exception):
+        log.error("unhandled %s", type(exc).__name__)      # type only: messages could echo user data
+        return api_error(500, "server_error", "Something went wrong on our side. Please try again.")
+
+    @app.get("/api/policy-version")
+    def policy_version():
+        return {"policy_version": cfg.policy_version}
+
     @app.get("/api/health")
     def health():
         return {"status": "ok", "model_version": app.state.version}
 
     @app.post("/api/analyze")
-    def analyze(request: Request, image: UploadFile, red_flag: Annotated[bool, Form()] = False):
+    def analyze(request: Request, image: UploadFile, red_flag: Annotated[bool, Form()] = False,
+                contribute: Annotated[bool, Form()] = False, consent_id: Annotated[str | None, Form()] = None):
         t0, rid = time.perf_counter(), uuid.uuid4().hex
         ip = request.client.host if request.client else "unknown"
 
-        def done(status: str, body: dict, code: int = 200):
+        def keep_photo(outcome: str, predictions: list[dict], quality_codes: list[str]) -> str | None:
+            """Only with the opt-in flag AND a live consent record that includes model improvement. Failure never breaks the result."""
+            if not contribute:
+                return None
+            try:
+                with Session(app.state.engine) as session:
+                    if not contributions.may_store(session, consent_id):
+                        return None
+                    jpeg = io.BytesIO()
+                    im.save(jpeg, "JPEG", quality=90)      # re-encoded from decoded pixels: EXIF and GPS are gone
+                    return contributions.store_contribution(session, app.state.storage, consent_id, jpeg.getvalue(), outcome,
+                                                            app.state.version, predictions, quality_codes)
+            except Exception as e:  # noqa: BLE001  (a storage problem must never break the screening result)
+                log.error("could not keep contributed photo: %s", type(e).__name__)
+                return None
+
+        def done(status: str, body: dict, label: str | None = None, conf: float | None = None):
             log.info("request_id=%s status=%s latency_ms=%d model_version=%s", rid, status,
                      (time.perf_counter() - t0) * 1000, app.state.version)
-            return JSONResponse(body, status_code=code)
+            try:                                 # aggregate counts only: no image, no request id, no time finer than a day
+                with Session(app.state.engine) as session:
+                    monitor.record(session, app.state.version, status, label, conf)
+            except Exception as e:  # noqa: BLE001  (monitoring must never break a result)
+                log.error("monitor failed: %s", type(e).__name__)
+            return JSONResponse(body)
 
         if not limiter.allow(ip):
             return api_error(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
@@ -150,13 +221,15 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
             del data
 
         base = {"request_id": rid, "model_version": app.state.version, "disclaimer": advice["disclaimer"],
-                "see_a_dentist": advice["see_a_dentist"], "red_flag": red_flag}
+                "see_a_dentist": advice["see_a_dentist"], "red_flag": red_flag,
+                "deletion_code": None}      # set in phase 4, only when `contribute` is true and the photo is stored
         urgent_advice = {"summary": advice["urgent"]["summary"], "tips": advice["urgent"]["tips"]}
         empty = {"top": None, "urgency": "urgent" if red_flag else None,
                  "advice": urgent_advice if red_flag else None, "heatmap": None}
 
         issues = quality.check(im, cfg.quality)
         if issues:
+            base["deletion_code"] = keep_photo("poor_quality", [], [i["code"] for i in issues])
             return done("poor_quality", {**base, **empty, "status": "poor_quality", "predictions": [],
                                          "quality": {"ok": False, "issues": issues},
                                          "message": "This photo is hard to read. Please retake it."})
@@ -170,11 +243,20 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
         top_p, margin = float(probs[order[0]]), float(probs[order[0]] - probs[order[1]])
 
         if top_p < cfg.min_confidence or margin < cfg.min_margin:
+            base["deletion_code"] = keep_photo("inconclusive", predictions, [])
             return done("inconclusive", {**base, **empty, "status": "inconclusive", "predictions": predictions,
                                          "quality": {"ok": True, "issues": []},
-                                         "message": "The tool could not tell what this photo shows. Try a closer, brighter, sharper photo of one area."})
+                                         "message": "The tool could not tell what this photo shows. Try a closer, brighter, sharper photo of one area."},
+                        label=classes[order[0]], conf=top_p)
 
         label = classes[order[0]]
+        if label in NO_ADVICE:                   # the model is confident this is not a photo of teeth: no finding, ask for a retake
+            base["deletion_code"] = keep_photo("poor_quality", predictions, ["not_teeth"])
+            return done("poor_quality", {**base, **empty, "status": "poor_quality", "predictions": [],
+                                         "quality": {"ok": False, "issues": [{"code": "not_teeth", "message": "This does not look like a photo of teeth."}]},
+                                         "message": "This does not look like a photo of teeth. Please retake it."}, label=label, conf=top_p)
+
+        base["deletion_code"] = keep_photo("ok", predictions, [])
         entry, own = advice["classes"][label], advice_for(label)
         cam = gradcam(model, x, order[0])
         body = {**base, "status": "ok", "predictions": predictions, "quality": {"ok": True, "issues": []},
@@ -182,19 +264,50 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
                 "urgency": "urgent" if red_flag else entry["urgency"],
                 "advice": {**own, "summary": advice["urgent"]["summary"] + " " + own["summary"]} if red_flag else own,
                 "heatmap": {"mime": "image/png", "data_base64": heatmap_png(cam)}, "message": None}
-        return done("ok", body)
+        return done("ok", body, label=label, conf=top_p)
 
-    @app.get("/api/nearby-clinics")
-    async def nearby_clinics(
-        request: Request,
-        lat: Annotated[float, Query(ge=-90, le=90)],
-        lng: Annotated[float, Query(ge=-180, le=180)],
-        radius_m: Annotated[int, Query(ge=500, le=20000)] = cfg.clinic_radius_m,
-    ):
-        if not limiter.allow(request.client.host if request.client else "unknown"):
-            return api_error(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
-        # Coordinates are deliberately not logged. Run uvicorn with --no-access-log, which would print the query string.
-        return await app.state.clinics.nearby(lat, lng, radius_m)
+    def limited(request: Request) -> JSONResponse | None:
+        if limiter.allow(request.client.host if request.client else "unknown"):
+            return None
+        return api_error(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
+
+    @app.post("/api/consent")
+    def consent(request: Request, body: ConsentRequest):
+        if (blocked := limited(request)) is not None:
+            return blocked
+        if not set(body.purposes) <= contributions.PURPOSES or "analysis" not in body.purposes:
+            return api_error(422, "invalid_purposes", "The consent must include analysis, and only known purposes.")
+        with Session(app.state.engine) as session:
+            return {"consent_id": contributions.record_consent(session, body.policy_version, body.purposes)}
+
+    @app.post("/api/data/delete")
+    def delete_data(request: Request, body: DeleteRequest):
+        if not delete_limiter.allow(request.client.host if request.client else "unknown"):
+            return api_error(429, "rate_limited", "Too many attempts. Please wait a minute and try again.")
+        with Session(app.state.engine) as session:
+            removed = contributions.delete_by_code(session, app.state.storage, body.code)
+        if removed is None:
+            return api_error(422, "code_not_found", "That deletion code was not recognised.")
+        return {"deleted": removed, "consent_withdrawn": True}
+
+    # Coordinates travel in the POST body so they never reach an access log, and nothing here logs a body.
+    @app.post("/api/clinics")
+    async def clinics(request: Request, body: ClinicRequest):
+        return limited(request) or await app.state.clinics.nearby(body.lat, body.lng, body.radius_m, body.limit)
+
+    @app.post("/api/geocode")
+    async def geocode(request: Request, body: GeocodeRequest):
+        if (blocked := limited(request)) is not None:
+            return blocked
+        try:
+            hit = await app.state.geocoder.find(body.query.strip())
+        except GeocodeError:
+            return api_error(500, "geocoder_unavailable", "The place lookup is not available right now.")
+        if hit is None:
+            return api_error(422, "place_not_found", "We could not find that place.")
+        return hit
+
+    reviewer.register(app, cfg, api_error, RateLimiter(5))      # login: 5 attempts a minute per client
 
     return app
 

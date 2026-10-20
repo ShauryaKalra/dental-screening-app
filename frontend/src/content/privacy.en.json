@@ -1,0 +1,122 @@
+{
+  "draft": "DRAFT, needs legal review",
+  "title": "Privacy policy",
+  "intro": "This page explains what happens to your photo and your data. We have tried to keep it short and plain. Anything highlighted in pink with double square brackets is still to be filled in by the people running this service.",
+  "meta": {
+    "version": "Policy version",
+    "effective": "In force from: [[PLACEHOLDER: effective date]]",
+    "responsible": "Who is responsible for your data: [[PLACEHOLDER: name of the person or organisation running this service]]",
+    "law": "India's Digital Personal Data Protection Act, 2023 and its Rules govern this service. [[PLACEHOLDER: legal review of which duties apply and from when]]"
+  },
+  "sections": [
+    {
+      "id": "what",
+      "heading": "What this tool is",
+      "body": ["This is a screening aid. It looks at a photo of your teeth and gives a general idea of what to watch for. It is not a diagnosis and it does not replace a dentist."]
+    },
+    {
+      "id": "collect",
+      "heading": "What we collect, and why",
+      "body": ["Every time you use the tool:"],
+      "list": [
+        "Your photo. It is read in memory to produce your result, then thrown away. It is not saved.",
+        "Your answer to the question about swelling, fever or severe pain. We use it to decide whether to tell you to get urgent care. It is not saved.",
+        "A consent record: which version of this policy you saw, which choices you ticked, and the time. It has no name, email or account attached.",
+        "Anonymous running totals: for each day and each version of the tool, how many photos got each kind of result and how confident the tool was. These are counters, not records of people, and they cannot be tied back to you. We use them to notice when the tool starts behaving differently."
+      ]
+    },
+    {
+      "id": "never",
+      "heading": "What we never do",
+      "list": [
+        "We do not sell your data.",
+        "We do not show ads.",
+        "We do not use trackers, analytics or third party fonts or scripts.",
+        "We do not ask for your name, email, phone number or an account.",
+        "We do not use your photo for anything other than screening you and, only if you choose, improving this tool."
+      ]
+    },
+    {
+      "id": "keep",
+      "heading": "If you choose to keep your photo",
+      "body": ["There is a separate box, off by default, that says: keep my photo to help improve the model. If you tick it:"],
+      "list": [
+        "We save your photo with the tool's result, the version of the tool, notes on the photo quality, and a reference to your consent record.",
+        "We remove the hidden data phones add to photos (the camera details and any GPS position) before saving.",
+        "We do not save your IP address, your location or your browser details with it.",
+        "You get a deletion code. Keep it. It is the only way to remove your photo later, because we do not know who you are."
+      ]
+    },
+    {
+      "id": "who",
+      "heading": "Who can see a photo you keep",
+      "body": ["Dental professionals who review photos so the tool can learn from them: [[PLACEHOLDER: reviewer names or roles, and the confidentiality agreement they have signed]]. People who run the service can reach the stored files only to look after the system."]
+    },
+    {
+      "id": "long",
+      "heading": "How long we keep it",
+      "body": ["A kept photo is deleted automatically after [[PLACEHOLDER: retention period, currently planned as 24 months]], or sooner if you delete it."]
+    },
+    {
+      "id": "withdraw",
+      "heading": "Withdrawing or deleting",
+      "body": ["Use the deletion code from your result on the delete my data page. It deletes your photo and withdraws your consent. Photos you kept in the same visit are deleted too, and none of them will be used in future training."],
+      "list": [
+        "A version of the tool that was already trained on your photo cannot be un-trained. Future versions will not include it.",
+        "If you lose the code, we cannot find your photo. We hold nothing that says who you are."
+      ]
+    },
+    {
+      "id": "location",
+      "heading": "Location",
+      "body": ["Your location is optional and is asked for separately, only when you tap the button to find dentists."],
+      "list": [
+        "You can type a city or pincode instead.",
+        "Your position is rounded to about 100 metres in your browser before it is sent.",
+        "It is used for one search, is not saved, and is not written to our logs.",
+        "The search goes to a clinic directory: [[PLACEHOLDER: directory provider in use, such as OpenStreetMap or Google]]. A typed place name is looked up with OpenStreetMap through our server, so OpenStreetMap does not see your device."
+      ]
+    },
+    {
+      "id": "children",
+      "heading": "Children",
+      "body": ["This tool is only for people aged 18 or over, and you must confirm that before you start. The law requires a parent's verifiable consent for under 18s, and we do not offer that yet. If a child's photo was kept by mistake, use its deletion code to remove it, or contact us."]
+    },
+    {
+      "id": "security",
+      "heading": "Security",
+      "list": [
+        "The connection is encrypted (HTTPS).",
+        "Kept photos are encrypted when stored: [[PLACEHOLDER: confirm storage encryption in the live setup]].",
+        "Deletion codes are stored only as a one-way hash.",
+        "Access to kept photos is limited to the people named above and to system administrators.",
+        "If a breach affects your data, we will tell the Data Protection Board of India and the people affected as the law requires. Because we do not know who you are, we would also post a notice on this site. [[PLACEHOLDER: breach response plan]]"
+      ]
+    },
+    {
+      "id": "where",
+      "heading": "Where your data is stored",
+      "body": ["[[PLACEHOLDER: hosting provider and region, India if possible]]. The hosting provider may keep ordinary server logs. [[PLACEHOLDER: what the host logs, and for how long]]"]
+    },
+    {
+      "id": "rights",
+      "heading": "Your rights",
+      "body": ["Under the law you can ask what data we hold about you, ask us to correct or erase it, complain, and name someone to act for you. In practice, because we hold no identity, the delete my data page is how you act on your data. [[PLACEHOLDER: legal review of the wording of rights]]"]
+    },
+    {
+      "id": "contact",
+      "heading": "Contact and complaints",
+      "body": ["Questions: [[PLACEHOLDER: contact email]]", "Grievance officer: [[PLACEHOLDER: name and email of the grievance contact]]. We aim to reply within [[PLACEHOLDER: response time]]."]
+    },
+    {
+      "id": "changes",
+      "heading": "Changes to this policy",
+      "body": ["We will post changes here and show the new version before you next use the tool. A change that affects photos already kept will ask for your consent again where the law requires it."]
+    },
+    {
+      "id": "language",
+      "heading": "Languages",
+      "body": ["This policy is available in English. A Hindi version is planned: [[PLACEHOLDER: reviewed Hindi translation]]. Until it exists, the English text applies."]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+
+# runtime data, secrets and local databases
+data/
+*.db
+.env
+.env.*
+!.env.example
+frontend/test-results/
+
+# learning loop: generated or private
+ml/golden/images/
+ml/manifests/
+ml/reports/
+ml/artifacts/versions/
+ml/artifacts/active_model.json

@@ -6,11 +6,14 @@ export default function Analyzing({ onCancel }: { onCancel: () => void }) {
   const ref = useFocusHeading<HTMLHeadingElement>();
   return (
     <Screen title={t("analyzing.title")} headingRef={ref}>
-      <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 py-8 text-center">
-        <div aria-hidden className="h-12 w-12 rounded-full border-4 border-calm-100 border-t-calm-600 motion-safe:animate-spin" />
-        <p>{t("analyzing.body")}</p>
+      <div role="status" aria-live="polite" className="space-y-4 py-4">
+        {/* a slow, thin sweep; it is a static rule when the user prefers reduced motion */}
+        <div aria-hidden className="h-px w-full overflow-hidden bg-rule">
+          <div className="h-px w-1/3 bg-ink motion-safe:animate-[sweep_1.6s_ease-in-out_infinite]" />
+        </div>
+        <p className="text-muted">{t("analyzing.body")}</p>
       </div>
-      <Button variant="ghost" onClick={onCancel} className="w-full">{t("common.cancel")}</Button>
+      <Button variant="ghost" onClick={onCancel}>{t("common.cancel")}</Button>
     </Screen>
   );
 }

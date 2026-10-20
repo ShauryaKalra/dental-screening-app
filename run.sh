@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# The reviewer cookie is Secure by default; local http needs it off. Never set this in production.
+export COOKIE_SECURE="${COOKIE_SECURE:-false}"
+
 # --no-access-log: the clinic search passes the user's coordinates in the URL, which must not end up in logs
 "${PYTHON:-python3}" -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-access-log &
 API_PID=$!

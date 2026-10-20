@@ -7,15 +7,19 @@ export interface Advice {
 export interface Clinic {
   name: string; address: string; lat: number; lng: number; distance_m: number;
   phone: string | null; website: string | null; directions_url: string;
+  open_now: boolean | null; rating: number | null; rating_count: number | null;
 }
 
 export interface ClinicsResponse {
-  source: "openstreetmap" | "fallback";
+  provider: "google" | "overpass" | "maps_link";
+  attribution: string;                       // shown to the user: where the list came from
   origin: { lat: number; lng: number };
-  radius_m: number;
+  requested_radius_m: number;
+  radius_m: number;                          // larger than requested when the search was widened
   clinics: Clinic[];
   maps_url: string;
-  message: string | null;
+  hospital_url: string;
+  message: "none_found" | "provider_down" | "link_only" | null;
 }
 
 export type Urgency = "routine" | "soon" | "urgent";
@@ -35,6 +39,7 @@ export interface AnalyzeResponse {
   disclaimer: string;
   see_a_dentist: string;
   red_flag: boolean;
+  deletion_code: string | null;       // set only when the user opted in to keeping their photo
 }
 
-export type ProblemKind = "network" | "timeout" | "server" | "rate_limited" | "bad_image" | "too_large" | "unsupported" | "unreadable";
+export type ProblemKind = "network" | "timeout" | "server" | "rate_limited" | "bad_image" | "too_large" | "unsupported" | "unreadable" | "place_not_found" | "code_not_found" | "not_signed_in" | "reviewer_disabled";
