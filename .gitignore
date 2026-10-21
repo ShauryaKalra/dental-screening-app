@@ -23,6 +23,7 @@ ml/manifests/
 ml/reports/
 ml/artifacts/versions/
 ml/artifacts/active_model.json
+# (the promoted model is added with git add -f so a fresh clone serves it)
 
 # the training dataset and dataset-derived screenshots are not redistributed
 ANN data/
