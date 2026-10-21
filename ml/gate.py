@@ -92,9 +92,11 @@ def _bar(n: int, top: int) -> str:
     return "#" * (round(30 * n / top) if top else 0)
 
 
-def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict, comp: dict) -> str:
+def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict, comp: dict, golden_note: str | None = None) -> str:
     L = [f"# Gate report: {version_id}", "", f"Champion: `{champion_id}`. Golden photos: {comp['n_golden']} (a pass needs {comp['minimum_for_pass']}).", "",
          f"**Verdict: {comp['verdict']}**", ""]
+    if golden_note:
+        L += [f"Golden set note: {golden_note}", ""]
     if comp["verdict"] == "recommend":
         L += ["The challenger looks better, but there are too few golden photos for the gate to pass it. Promotion is your decision.", ""]
     if comp["verdict"] == "no_data":
@@ -131,10 +133,11 @@ def run_gate(session: Session, version_id: str, champion_ckpt: Path, champion_id
     comp = compare(champ, chall, len(files), max_recall_drop)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    doc = {"version": version_id, "champion": champion_id, "golden_version": golden_set.load(golden_root)["version"],
+    g = golden_set.load(golden_root)
+    doc = {"version": version_id, "champion": champion_id, "golden_version": g["version"], "golden_note": g.get("note"), "golden_dir": str(golden_root),
            "champion_metrics": champ, "challenger_metrics": chall, "comparison": comp}
     (out_dir / f"{version_id}.json").write_text(json.dumps(doc, indent=1))
-    (out_dir / f"{version_id}.md").write_text(report_markdown(version_id, champion_id, champ, chall, comp))
+    (out_dir / f"{version_id}.md").write_text(report_markdown(version_id, champion_id, champ, chall, comp, g.get("note")))
     row.metrics, row.gate_verdict = json.dumps({"golden": doc["comparison"], "macro_f1": chall["macro_f1"], "champion_macro_f1": champ["macro_f1"]}), comp["verdict"]
     if comp["verdict"] == "reject" and row.status == "challenger":
         row.status = "rejected"

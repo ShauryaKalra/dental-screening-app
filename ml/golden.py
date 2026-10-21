@@ -6,6 +6,7 @@ Adding is the only operation: `extend` writes a new version that contains all th
 import hashlib
 import io
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,7 +14,11 @@ from PIL import Image
 
 from ml.preprocess import open_image
 
-ROOT = Path(__file__).parent / "golden"
+REPO = Path(__file__).resolve().parents[1]
+# GOLDEN_DIR lets a dev set live somewhere else (ml/golden-dev) so it can never mix into the real, add-only golden set.
+ROOT = Path(os.environ["GOLDEN_DIR"]) if os.environ.get("GOLDEN_DIR") else Path(__file__).parent / "golden"
+if not ROOT.is_absolute():
+    ROOT = REPO / ROOT
 GATE_MINIMUM = 100          # below this many images the gate can only recommend
 
 

@@ -124,9 +124,11 @@ def test_no_uploads_written_to_disk_or_logs(client, tmp_path, monkeypatch, caplo
             post(client, img)
     assert rollovers == [], "an upload spilled to a temp file on disk"
     assert list(tmp_path.iterdir()) == [] and set(os.listdir(".")) == cwd_before
-    for rec in caplog.records:
-        if rec.name == "dental":
-            assert re.fullmatch(r"request_id=[0-9a-f]{32} status=\w+ latency_ms=\d+ model_version=\S+", rec.getMessage())
+    analysis = [r for r in caplog.records if r.name == "dental" and r.getMessage() == "analysis"]
+    assert analysis, "no request logs were written"
+    for rec in analysis:
+        assert re.fullmatch(r"[0-9a-f]{32}", rec.request_id) and rec.status in {"ok", "inconclusive", "poor_quality"} and isinstance(rec.latency_ms, int)
+        assert re.fullmatch(r"\S+", rec.model_version)
 
 
 def test_advice_copy_rules():

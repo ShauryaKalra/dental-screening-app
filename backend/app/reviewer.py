@@ -21,6 +21,7 @@ from ml.labels import review_labels
 from . import contributions, monitor
 from .config import Settings
 from .db import Contribution, Review
+from .security import client_ip
 
 COOKIE = "reviewer_session"
 SESSION_SECONDS = 8 * 3600
@@ -74,7 +75,7 @@ def register(app: FastAPI, cfg: Settings, api_error, login_limiter) -> None:
     def login(request: Request, body: LoginRequest):
         if not cfg.reviewer_password:
             return quiet(api_error(503, "reviewer_disabled", "The reviewer area is not switched on."))
-        if not login_limiter.allow(request.client.host if request.client else "unknown"):
+        if not login_limiter.allow(client_ip(request, cfg.trust_proxy)):
             return quiet(api_error(429, "rate_limited", "Too many attempts. Please wait a minute and try again."))
         if not hmac.compare_digest(hashlib.sha256(body.password.encode()).digest(), hashlib.sha256(cfg.reviewer_password.encode()).digest()):
             return quiet(api_error(401, "wrong_password", "That password is not right."))

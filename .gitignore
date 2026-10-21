@@ -15,6 +15,7 @@ frontend/test-results/
 
 # learning loop: generated or private
 ml/golden/images/
+ml/golden-dev/images/
 ml/manifests/
 ml/reports/
 ml/artifacts/versions/

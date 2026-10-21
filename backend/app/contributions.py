@@ -117,5 +117,5 @@ def purge_expired(session: Session, storage: Storage, retention_months: int, now
     rows = list(session.exec(select(Contribution).where(Contribution.created_at < cutoff)))
     _remove(session, storage, rows, {r.id: "retention" for r in rows})
     if rows:
-        log.info("retention purge removed=%d", len(rows))
+        log.info("retention purge", extra={"removed": len(rows)})
     return len(rows)

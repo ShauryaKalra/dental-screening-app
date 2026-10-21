@@ -38,3 +38,11 @@ macOS, apple silicon, conda env `venv`, python 3.13. Torch uses mps locally; dep
 
 ## Working style
 Lead with the answer, plain English, no filler. Ask before big structural changes (renames, framework swaps, model changes). Small reversible edits: just do them and say what changed. Stop at the end of each phase with a 5 line summary and green tests, then wait.
+
+## Hardening rules (phase 6)
+- Every route is rate limited (global ceiling plus stricter per-route limits). Client address comes from `client_ip`, which trusts `X-Forwarded-For` only when `TRUST_PROXY=true`.
+- Security headers and a strict CSP go on every response, including errors (the unhandled-error handler adds them itself). The app CSP allows only our own origin; never loosen it for a third party.
+- CORS never uses `*`. `ENVIRONMENT=production` turns weak settings into startup errors.
+- Log only through the fields in `backend/app/logs.py` (`ALLOWED_FIELDS`). Never log a request body, image, place name, coordinate, address or user agent.
+- `.env.example` must list every setting (a test enforces it). Dependencies stay pinned.
+- This project is a test deployment, not production: some production steps are deliberately relaxed (see docs/deploy.md), but the privacy and honesty rules above do not relax.

@@ -1,0 +1,21 @@
+# Allowlist: this repo also holds coursework and datasets that must never end up in an image.
+*
+!backend/
+!ml/
+!frontend/
+
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/node_modules
+backend/tests
+frontend/dist
+frontend/test-results
+frontend/e2e
+frontend/playwright.config.ts
+ml/golden/images
+ml/golden-dev
+ml/manifests
+ml/reports
+ml/artifacts/versions
+ml/artifacts/active_model.json

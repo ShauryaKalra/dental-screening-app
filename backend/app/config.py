@@ -62,3 +62,13 @@ class Settings:
     reviewer_password: str | None = field(default_factory=lambda: os.environ.get("REVIEWER_PASSWORD") or None, repr=False)
     session_secret: str | None = field(default_factory=lambda: os.environ.get("SESSION_SECRET") or None, repr=False)
     cookie_secure: bool = field(default_factory=lambda: os.environ.get("COOKIE_SECURE", "true").lower() != "false")
+    # Hardening. "dev" is relaxed; "production" turns the warnings below into startup errors and adds HSTS.
+    environment: str = field(default_factory=lambda: os.environ.get("ENVIRONMENT", "dev").lower())
+    global_rate_limit_per_min: int = field(default_factory=lambda: int(_f("RATE_LIMIT_GLOBAL_PER_MIN", 240)))      # every route, per client
+    trust_proxy: bool = field(default_factory=lambda: os.environ.get("TRUST_PROXY", "false").lower() == "true")    # read X-Forwarded-For from a reverse proxy
+    allowed_hosts: tuple[str, ...] = field(default_factory=lambda: tuple(
+        h.strip() for h in os.environ.get("ALLOWED_HOSTS", "*").split(",") if h.strip()))
+    serve_frontend: bool = field(default_factory=lambda: os.environ.get("SERVE_FRONTEND", "false").lower() == "true")
+    frontend_dir: Path = field(default_factory=lambda: Path(os.environ.get("FRONTEND_DIR", ROOT / "frontend/dist")))
+    log_format: str = field(default_factory=lambda: os.environ.get("LOG_FORMAT", "json"))                          # json or text
+    log_level: str = field(default_factory=lambda: os.environ.get("LOG_LEVEL", "INFO").upper())

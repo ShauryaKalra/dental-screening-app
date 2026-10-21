@@ -32,6 +32,19 @@ golden-seed/caries/*.jpg   golden-seed/calculus/*.jpg   golden-seed/healthy/*.jp
 
 The labels must come from a dentist. Then `python -m ml.golden seed golden-seed --checkpoint ml/artifacts/mobilenetv2_dental.pt`. Photos are re-encoded, so EXIF and GPS are removed. Grow it later with the same command (a new version). The images live in `ml/golden/images/` (git-ignored); the version files in `ml/golden/versions/` record hashes and labels. **Until there are 100 golden photos the gate can only recommend**, so your promotion would be an override with a written reason.
 
+## The dev golden set (for testing the gate before real photos exist)
+
+`ml/golden-dev/` holds 134 images (30 per class, fewer for the two rare classes: 14 calculus, 30 gingivitis of 31 available) sampled from the original dataset's retraining test split: `make golden-dev` (or `python scripts/seed_dev_golden.py`). Use it by setting `GOLDEN_DIR=ml/golden-dev` for `ml.gate`, `ml.build_manifest` and `ml.retrain`.
+
+It is **not** a real golden set, and a gate result on it must not be used to judge a model:
+- the labels come from the dataset, not a dentist, and the images are not phone photos;
+- it is held out from retraining but **not proven held out from the original champion**, because the course notebook used a different split (scikit-learn, unsorted file order), so some images may have been in the champion's training data. That can inflate the champion's score;
+- it has no `healthy` or `not_a_teeth_photo` images (the dataset has none), so it cannot test those classes.
+
+Because the real golden set is add-only, the dev set lives in its own folder and can be deleted and re-seeded freely, while `ml/golden/` stays clean for dentist-labelled phone photos. Reports name the golden set and its note, so a dev run is always labelled as one.
+
+On this set the gate has been run for real: a one-epoch retrain with no new photos scored macro-F1 0.945 against the champion's 0.987 and was rejected (calculus recall fell 0.14). That is the intended outcome, and it is the first end-to-end proof that the gate rejects a worse model.
+
 ## Which model the API serves
 
 `ACTIVE_MODEL` (a version id) wins, then `ml/artifacts/active_model.json` (written by promote and rollback), then the original checkpoint. A wrong id stops the API at startup instead of silently serving something else. Every response carries `model_version`.

@@ -72,6 +72,6 @@ class ClinicService:
                 return {**base, "radius_m": used, "clinics": clinics,
                         "message": None if clinics else "none_found"}
             except ProviderError as e:
-                log.warning("clinic provider failed provider=%s reason=%s", self.provider.name, e)   # never the coordinates
+                log.warning("clinic provider failed", extra={"provider": self.provider.name, "reason": str(e)})   # never the coordinates
                 return {**base, "provider": MapsLinkProvider.name, "attribution": MapsLinkProvider.label, "message": "provider_down"}
         return {**base, "message": "link_only"}

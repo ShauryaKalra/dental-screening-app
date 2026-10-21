@@ -73,9 +73,10 @@ def expand_head(state: dict, old_classes: list[str], new_classes: list[str]) -> 
     return model
 
 
-def load_original(data_root: Path, img: int, hash_t: int, seed: int):
+def load_original(data_root: Path, img: int, hash_t: int, seed: int, with_paths: bool = False):
     """The original dataset, cleaned like the notebook (near-duplicate groups, one image per group, conflicts dropped) and
-    split the same way. Returns pixel arrays and labels for train, val and test."""
+    split the same way. Returns pixel arrays and labels for train, val and test (plus the file paths of each split under "paths"
+    when asked, which is how a held-out sample can be drawn without ever touching training data)."""
     rows = scan_dataset(data_root)
     ok, arr, H = load_files([p for p, _ in rows], img)
     labels = np.array([rows[i][1] for i in ok])
@@ -88,11 +89,15 @@ def load_original(data_root: Path, img: int, hash_t: int, seed: int):
         seen.add(g)
         keep.append(i)
     arr, labels = arr[keep], labels[keep]
+    kept_paths = [rows[ok[i]][0] for i in keep]
     pos = np.arange(len(keep))
     tv_i, te_i = stratified_split(labels, 0.15, seed)
     tr_i, va_i = stratified_split(labels[tv_i], 0.15 / 0.85, seed)
     te, tr, va = pos[te_i], pos[tv_i][tr_i], pos[tv_i][va_i]
-    return {k: (arr[v], labels[v]) for k, v in (("train", tr), ("val", va), ("test", te))}
+    out = {k: (arr[v], labels[v]) for k, v in (("train", tr), ("val", va), ("test", te))}
+    if with_paths:
+        out["paths"] = {k: [kept_paths[i] for i in v] for k, v in (("train", tr), ("val", va), ("test", te))}
+    return out
 
 
 def load_manifest_images(session: Session, storage: Storage, manifest: dict, img: int) -> tuple[dict, dict[str, list[str]]]:

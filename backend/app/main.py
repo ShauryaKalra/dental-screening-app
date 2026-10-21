@@ -5,7 +5,6 @@ import json
 import logging
 import time
 import uuid
-from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
@@ -21,6 +20,7 @@ from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from sqlmodel import Session
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ml.gradcam import gradcam
 from ml.labels import NO_ADVICE
@@ -32,7 +32,10 @@ from . import contributions, monitor, quality, reviewer
 from .clinics import ClinicService, choose_provider
 from .config import Settings
 from .db import make_engine, migrate
+from .frontend import mount_frontend
 from .geocode import GeocodeError, Geocoder
+from .logs import setup_logging
+from .security import RateLimiter, client_ip, config_problems, security_headers
 from .storage import make_storage
 
 log = logging.getLogger("dental")
@@ -85,24 +88,12 @@ def heatmap_png(cam: np.ndarray) -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
-class RateLimiter:
-    """Per-client sliding window kept in memory. Behind a reverse proxy, configure it to pass the real client IP."""
-
-    def __init__(self, per_minute: int):
-        self.per_minute, self.hits = per_minute, defaultdict(deque)
-
-    def allow(self, key: str) -> bool:
-        now, q = time.monotonic(), self.hits[key]
-        while q and now - q[0] > 60:
-            q.popleft()
-        if len(q) >= self.per_minute:
-            return False
-        q.append(now)
-        return True
-
-
 def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient | None = None) -> FastAPI:
     cfg = settings or Settings()
+    setup_logging(cfg.log_level, cfg.log_format)
+    if problems := config_problems(cfg):
+        raise RuntimeError("Unsafe configuration: " + "; ".join(problems))
+    production = cfg.environment == "production"
     # Keep uploads (max 8 MB) in memory: Starlette would otherwise spill anything over 1 MB to a temp file.
     starlette.formparsers.MultiPartParser.spool_max_size = cfg.max_upload_bytes + MULTIPART_OVERHEAD
     advice = json.loads(cfg.advice_path.read_text())
@@ -139,9 +130,11 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
         if http_client is None:
             await client.aclose()
 
-    app = FastAPI(title="Dental Screening API", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+    app = FastAPI(title="Dental Screening API", lifespan=lifespan, docs_url=None if production else "/api/docs",
+                  openapi_url=None if production else "/api/openapi.json")
+    # CORS: only the named frontend origin(s), only the methods and header the app uses, no cookies across origins.
     app.add_middleware(CORSMiddleware, allow_origins=list(cfg.allowed_origins), allow_methods=["GET", "POST"],
-                       allow_headers=["*"])
+                       allow_headers=["Content-Type"], allow_credentials=False, max_age=600)
 
     @app.middleware("http")
     async def limit_body(request: Request, call_next):
@@ -157,14 +150,40 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
                 return api_error(413, "too_large", f"The image is larger than {cfg.max_upload_bytes // (1024 * 1024)} MB.")
         return await call_next(request)
 
+    global_limiter = RateLimiter(cfg.global_rate_limit_per_min)
+
+    @app.middleware("http")
+    async def limit_everything(request: Request, call_next):
+        # A ceiling on every route (health, policy, reviewer, static files), on top of the stricter per-route limits.
+        if not global_limiter.allow(client_ip(request, cfg.trust_proxy)):
+            resp = api_error(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
+            resp.headers["Retry-After"] = "60"
+            return resp
+        return await call_next(request)
+
+    if "*" not in cfg.allowed_hosts:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(cfg.allowed_hosts))
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        # Outermost, so even a 413, 429 or crash response carries the headers.
+        resp = await call_next(request)
+        for k, v in security_headers(request.url.path, production).items():
+            resp.headers.setdefault(k, v)
+        return resp
+
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):
         return api_error(400, "bad_request", "The request was missing the image or was malformed.")
 
     @app.exception_handler(Exception)
-    async def unhandled(_: Request, exc: Exception):
-        log.error("unhandled %s", type(exc).__name__)      # type only: messages could echo user data
-        return api_error(500, "server_error", "Something went wrong on our side. Please try again.")
+    async def unhandled(request: Request, exc: Exception):
+        log.error("unhandled", extra={"error_type": type(exc).__name__})      # type only: messages could echo user data
+        resp = api_error(500, "server_error", "Something went wrong on our side. Please try again.")
+        # Starlette builds this response outside the middleware stack, so the security headers are added here as well.
+        for k, v in security_headers(request.url.path, production).items():
+            resp.headers.setdefault(k, v)
+        return resp
 
     @app.get("/api/policy-version")
     def policy_version():
@@ -178,7 +197,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
     def analyze(request: Request, image: UploadFile, red_flag: Annotated[bool, Form()] = False,
                 contribute: Annotated[bool, Form()] = False, consent_id: Annotated[str | None, Form()] = None):
         t0, rid = time.perf_counter(), uuid.uuid4().hex
-        ip = request.client.host if request.client else "unknown"
+        ip = client_ip(request, cfg.trust_proxy)
 
         def keep_photo(outcome: str, predictions: list[dict], quality_codes: list[str]) -> str | None:
             """Only with the opt-in flag AND a live consent record that includes model improvement. Failure never breaks the result."""
@@ -193,17 +212,17 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
                     return contributions.store_contribution(session, app.state.storage, consent_id, jpeg.getvalue(), outcome,
                                                             app.state.version, predictions, quality_codes)
             except Exception as e:  # noqa: BLE001  (a storage problem must never break the screening result)
-                log.error("could not keep contributed photo: %s", type(e).__name__)
+                log.error("could not keep contributed photo", extra={"error_type": type(e).__name__})
                 return None
 
         def done(status: str, body: dict, label: str | None = None, conf: float | None = None):
-            log.info("request_id=%s status=%s latency_ms=%d model_version=%s", rid, status,
-                     (time.perf_counter() - t0) * 1000, app.state.version)
+            log.info("analysis", extra={"request_id": rid, "status": status, "latency_ms": int((time.perf_counter() - t0) * 1000),
+                                        "model_version": app.state.version})
             try:                                 # aggregate counts only: no image, no request id, no time finer than a day
                 with Session(app.state.engine) as session:
                     monitor.record(session, app.state.version, status, label, conf)
             except Exception as e:  # noqa: BLE001  (monitoring must never break a result)
-                log.error("monitor failed: %s", type(e).__name__)
+                log.error("monitor failed", extra={"error_type": type(e).__name__})
             return JSONResponse(body)
 
         if not limiter.allow(ip):
@@ -267,7 +286,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
         return done("ok", body, label=label, conf=top_p)
 
     def limited(request: Request) -> JSONResponse | None:
-        if limiter.allow(request.client.host if request.client else "unknown"):
+        if limiter.allow(client_ip(request, cfg.trust_proxy)):
             return None
         return api_error(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
 
@@ -282,7 +301,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
 
     @app.post("/api/data/delete")
     def delete_data(request: Request, body: DeleteRequest):
-        if not delete_limiter.allow(request.client.host if request.client else "unknown"):
+        if not delete_limiter.allow(client_ip(request, cfg.trust_proxy)):
             return api_error(429, "rate_limited", "Too many attempts. Please wait a minute and try again.")
         with Session(app.state.engine) as session:
             removed = contributions.delete_by_code(session, app.state.storage, body.code)
@@ -308,6 +327,8 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
         return hit
 
     reviewer.register(app, cfg, api_error, RateLimiter(5))      # login: 5 attempts a minute per client
+    if cfg.serve_frontend:
+        mount_frontend(app, cfg.frontend_dir, api_error)         # last, so it never shadows an API route
 
     return app
 
