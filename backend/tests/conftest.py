@@ -5,6 +5,9 @@ import tempfile
 # Set before the app modules are imported: every Settings() built during the tests writes only under this folder,
 # never into the project's own data/ directory.
 os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="dental-test-")
+# The tests must not depend on which model is currently promoted: an empty registry means they always use the original checkpoint.
+os.environ["MODEL_REGISTRY_DIR"] = tempfile.mkdtemp(prefix="dental-test-registry-")
+os.environ.pop("ACTIVE_MODEL", None)
 os.environ["RATE_LIMIT_GLOBAL_PER_MIN"] = "100000"      # the global ceiling gets its own tests with explicit values
 
 import numpy as np

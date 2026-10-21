@@ -2,7 +2,7 @@
 
 **Trigger:** a real calculus photo was shown as "possible signs of tooth decay, model confidence 100%".
 
-**Verdict so far:** a better-trained challenger exists, `mobilenetv2-imagenet-r20261021-4d5038`. It is registered as a challenger with gate verdict `recommend` (see below). **It has not been promoted.** The current champion is still served until someone runs the promote command.
+**Verdict so far:** a better-trained challenger exists, `mobilenetv2-imagenet-r20261021-4d5038`. It is registered as a challenger with gate verdict `recommend` (see below). **It was promoted by the owner on 2026-10-21** with a gate override (the gate could only recommend on a dev set). Undo with `python -m ml.registry rollback`.
 
 ## Why the old model was weak on calculus
 
