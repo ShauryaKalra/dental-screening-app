@@ -1,0 +1,46 @@
+# Local or small-server run: `docker compose up --build`. Put a TLS reverse proxy in front for anything public (docs/deploy.md).
+services:
+  app:
+    build: .
+    image: dental-screening
+    env_file:
+      - path: .env              # copy .env.example to .env first; optional so `docker compose config` works without it
+        required: false
+    environment:
+      # Set these for your site. Production mode will not start with localhost origins or open hosts.
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://dental.example}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-dental.example}
+      TRUST_PROXY: ${TRUST_PROXY:-true}          # true only because a reverse proxy you run sits in front
+    ports:
+      - "127.0.0.1:8000:8000"                    # bound to localhost: only the reverse proxy should reach it
+    volumes:
+      - dental-data:/data
+    restart: unless-stopped
+    read_only: true                              # the image never needs to write outside /data and /tmp
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  # Deletes kept photos older than RETENTION_MONTHS, once a day. The policy promises this, so keep it running.
+  retention:
+    image: dental-screening
+    depends_on: [app]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - dental-data:/data
+    entrypoint: ["sh", "-c", "while true; do python -m backend.app.retention; sleep 86400; done"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dental-data:

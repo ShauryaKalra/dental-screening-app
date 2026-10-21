@@ -1,0 +1,338 @@
+{
+  "app": {
+    "name": "Dental Screening"
+  },
+  "common": {
+    "start": "Start",
+    "continue": "Continue",
+    "skip": "Skip this question",
+    "retake": "Retake",
+    "tryAgain": "Try again",
+    "startOver": "Start over",
+    "cancel": "Cancel",
+    "close": "Close",
+    "begin": "Begin",
+    "skip_to_content": "Skip to content",
+    "stepOf": "Step {{n}} of {{total}}"
+  },
+  "footer": {
+    "disclaimer": "This is a screening aid, not a diagnosis. It cannot replace a dentist.",
+    "seeDentist": "If something looks or feels wrong, or you are unsure, please see a dentist."
+  },
+  "landing": {
+    "title": "A careful look at your teeth.",
+    "what": "Take a photo of your teeth. You get a general idea of what to watch for and how soon to see a dentist.",
+    "whatNot": "It is a screening aid. It is not a diagnosis, and it does not replace a dentist."
+  },
+  "capture": {
+    "title": "Take a photo",
+    "guideIntro": "For the best photo",
+    "guide": [
+      "Use good light, such as daylight or a bright room",
+      "Open wide so the teeth or gums are clearly visible",
+      "Hold the phone steady and wait for it to focus",
+      "Photograph one area at a time"
+    ],
+    "camera": "Take a photo",
+    "upload": "Choose from gallery or files",
+    "preparing": "Preparing your photo…",
+    "previewTitle": "Check your photo",
+    "previewAlt": "The photo you selected",
+    "use": "Use this photo",
+    "unreadable": "That file could not be opened as a photo. Please try a different one."
+  },
+  "redflag": {
+    "title": "One quick question",
+    "question": "Do you have facial swelling, fever, trouble swallowing or breathing, or severe pain?",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "This is optional, but it helps us give safer advice.",
+    "urgentTitle": "Please get urgent care",
+    "urgentBody": "These can be signs of something that needs prompt attention. Please contact a doctor or dentist, or go to an emergency department, now. A photo result should not delay that.",
+    "continueAnyway": "Continue to the photo result"
+  },
+  "analyzing": {
+    "title": "Looking at your photo",
+    "body": "This usually takes a few seconds. Your photo is not stored."
+  },
+  "result": {
+    "title": "What the tool noticed",
+    "photoAlt": "Your photo",
+    "heatmapOn": "Show areas the tool focused on",
+    "heatmapLabel": "Areas the tool focused on",
+    "heatmapStrength": "Heatmap strength",
+    "heatmapNote": "This is where the tool looked. It is not an outline of a problem.",
+    "confidence": "Model confidence",
+    "confidenceNote": "How strongly the tool favours this result. It is not a medical probability.",
+    "others": "Other possibilities",
+    "othersNone": "No other possibilities to show.",
+    "urgentBanner": "You told us about symptoms that need prompt attention. Please get urgent care, whatever this result says.",
+    "adviceTitle": "What you can do",
+    "lookAlikeTitle": "Worth knowing",
+    "about": "What this is",
+    "atHome": "Looking after it at home",
+    "avoid": "Best avoided",
+    "seeDentist": "When to see a dentist",
+    "kicker": "Screening report",
+    "fig": "Fig. 1",
+    "finding": "Finding",
+    "draftNote": "Draft wording, not yet reviewed by a dentist.",
+    "reviewedNote": "Wording reviewed by a dentist. General information only.",
+    "deletionTitle": "Your deletion code",
+    "deletionBody": "Keep this code. It is the only way to remove your photo later, because we do not know who you are. Using it also withdraws your consent."
+  },
+  "urgency": {
+    "routine": "Routine",
+    "soon": "See a dentist soon",
+    "urgent": "Urgent: get care now",
+    "routineHint": "Mention it at your next check-up.",
+    "soonHint": "Book a visit in the next few weeks.",
+    "urgentHint": "Please seek care today."
+  },
+  "labels": {
+    "calculus": "Tartar buildup",
+    "caries": "Tooth decay",
+    "discoloration": "Tooth discoloration",
+    "gingivitis": "Gum inflammation",
+    "ulcer": "Mouth ulcer",
+    "healthy": "No clear signs found",
+    "not_a_teeth_photo": "Not a photo of teeth"
+  },
+  "quality": {
+    "too_small": "The image is too small. Please use a larger photo.",
+    "too_blurry": "The photo looks blurry. Hold the phone steady and tap to focus.",
+    "too_dark": "The photo is too dark. Try again in better light.",
+    "too_bright": "The photo is too bright. Avoid flash glare and direct sunlight.",
+    "not_teeth": "This does not look like a photo of teeth. Please photograph your teeth or gums."
+  },
+  "problems": {
+    "poor_quality": {
+      "title": "Let’s retake that photo",
+      "body": "The tool could not read this photo well enough to say anything useful."
+    },
+    "inconclusive": {
+      "title": "The tool could not tell",
+      "body": "It could not recognise a clear sign in this photo. That does not mean everything is fine. Try a closer, brighter, sharper photo of one area, and see a dentist if you are worried."
+    },
+    "network": {
+      "title": "No connection",
+      "body": "We could not reach the service. Check your internet connection and try again. Your photo is still here."
+    },
+    "timeout": {
+      "title": "That took too long",
+      "body": "The connection may be slow. Please try again. Your photo is still here."
+    },
+    "server": {
+      "title": "Something went wrong on our side",
+      "body": "The service had a problem. Please try again in a moment."
+    },
+    "rate_limited": {
+      "title": "Too many tries",
+      "body": "Please wait a minute, then try again."
+    },
+    "bad_image": {
+      "title": "We could not use that photo",
+      "body": "Please take a new photo and try again."
+    },
+    "too_large": {
+      "title": "That photo is too large",
+      "body": "Please take a new photo and try again."
+    },
+    "unsupported": {
+      "title": "That file type is not supported",
+      "body": "Please use a JPEG, PNG or WebP photo."
+    },
+    "unreadable": {
+      "title": "We could not read that photo",
+      "body": "The file may be damaged. Please take a new photo and try again."
+    }
+  },
+  "retakeTips": {
+    "title": "Tips for a better photo",
+    "items": [
+      "Use daylight or a bright room, and avoid flash glare",
+      "Hold the phone steady and tap the screen to focus",
+      "Fill the frame with one area of teeth or gums",
+      "Open wide and keep your lips and tongue out of the way"
+    ]
+  },
+  "banner": {
+    "text": "Screening aid, not a diagnosis. See a dentist for pain, bleeding or sores that do not heal."
+  },
+  "clinics": {
+    "title": "Dentists near you",
+    "intro": "If you would like to see a dentist, we can list some nearby. This is optional.",
+    "introSoon": "A dentist can look properly. Here is how to find one near you. This is optional.",
+    "whyLocation": "To list nearby dentists we need a rough location. We use it for this search only, we do not store it, and your browser asks you first.",
+    "useLocation": "Use my location",
+    "placeLabel": "Or type a city or pincode",
+    "placeHint": "For example 110001 or Pune",
+    "placeSearch": "Search",
+    "placeNote": "The place name is checked with OpenStreetMap through our server, so OpenStreetMap does not see your device.",
+    "locating": "Getting your location…",
+    "loading": "Looking for dentists…",
+    "denied": "Location access was blocked. You can allow it in your browser settings, or type a city or pincode instead.",
+    "unavailable": "Your location could not be found. You can type a city or pincode instead.",
+    "timeout": "Finding your location took too long. Please try again, or type a city or pincode instead.",
+    "unsupported": "This browser cannot share a location. You can type a city or pincode instead.",
+    "error": "We could not load dentists right now. You can search on Google Maps instead.",
+    "notfound": "We could not find that place. Check the spelling or try a pincode.",
+    "msg": {
+      "none_found": "No dentists were found within {{km}} km in this directory. Coverage varies by area, so try the Google Maps search too.",
+      "provider_down": "The dentist directory is not reachable right now. You can search on Google Maps instead.",
+      "link_only": "This tool cannot list dentists here. You can search on Google Maps instead."
+    },
+    "widened": "Few results nearby, so we widened the search to {{km}} km.",
+    "source": "Results come from {{provider}}. We do not recommend or vouch for any clinic, and we are not paid to rank them.",
+    "rating": "Google rating {{rating}} ({{count}} reviews)",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "searchMaps": "Search on Google Maps",
+    "hospital": "Nearest hospital",
+    "directions": "Directions",
+    "call": "Call",
+    "website": "Website",
+    "searchAgain": "Search again",
+    "list": "Nearby dentists"
+  },
+  "consent": {
+    "title": "Before you start",
+    "required": "Required",
+    "optional": "Optional",
+    "adult": "I am 18 or older.",
+    "adultHint": "This tool is not available to people under 18 yet. If that is you, please ask a parent or guardian about seeing a dentist.",
+    "screeningAid": "I understand this is a screening aid and not a diagnosis.",
+    "analysed": "My photo is analysed and not stored. It is deleted as soon as the result is ready, unless I choose the option below.",
+    "contribute": "Keep my photo to help improve the model.",
+    "contributeHint": "Off by default. If you turn it on, dental professionals may review your photo and it may be used to train the tool. You can withdraw any time with the deletion code shown on your result.",
+    "location": "Finding dentists near you is a separate choice. We ask for your location only when you tap the button, and we do not store it.",
+    "agree": "Agree and continue",
+    "needAll": "Tick the three required boxes to continue.",
+    "readPolicy": "Read the full",
+    "policyLink": "privacy policy (opens in a new tab)",
+    "version": "Version {{version}}",
+    "versionError": "We could not reach the service to check the privacy policy version. Please try again in a moment.",
+    "saveError": "We could not save your choices. Please try again."
+  },
+  "nav": {
+    "label": "About and privacy",
+    "about": "How it works",
+    "privacy": "Privacy policy",
+    "delete": "Delete my data"
+  },
+  "deleteData": {
+    "title": "Delete my data",
+    "intro": "If you chose to keep your photo, enter the deletion code from your result to remove it.",
+    "label": "Deletion code",
+    "hint": "Sixteen letters and numbers, usually shown in groups of four. Capitals and spaces do not matter.",
+    "submit": "Delete my photo",
+    "working": "Deleting…",
+    "done_one": "Done. 1 photo was deleted and your consent was withdrawn.",
+    "done_other": "Done. {{count}} photos were deleted and your consent was withdrawn.",
+    "doneNote": "These photos will not be used in future training. A version of the tool that was already trained on them cannot be un-trained.",
+    "notFound": "That code was not recognised. Check it and try again.",
+    "rateLimited": "Too many attempts. Please wait a minute and try again.",
+    "error": "We could not reach the service. Please try again.",
+    "limits": "Deleting removes the photo and its record, and withdraws your consent. Photos you kept during the same visit are removed too.",
+    "lost": "If you lost the code, we cannot find your photo, because we hold nothing that says who you are."
+  },
+  "about": {
+    "title": "How this works",
+    "intro": "A short, honest account of what this tool does and where it falls short.",
+    "privacyLink": "Read the privacy policy",
+    "blocks": [
+      {
+        "heading": "What it does",
+        "body": [
+          "You send one photo of your teeth. A computer model compares it with thousands of photos it learned from and suggests which of five things it looks most like: tartar buildup, tooth decay, discoloration, gum inflammation or a mouth ulcer.",
+          "You also see how strongly the model favours that answer, a picture of the areas it focused on, general care tips, and a note on how soon a dentist visit makes sense."
+        ]
+      },
+      {
+        "heading": "What the numbers mean",
+        "body": [
+          "Model confidence is how strongly the tool favours one answer over the others. It is not the chance that a condition is present. The model was trained in a way that makes those numbers unreliable as probabilities.",
+          "The coloured picture shows where the model looked. It is not an outline of a problem, and it can highlight things that are fine."
+        ]
+      },
+      {
+        "heading": "What it cannot do",
+        "list": [
+          "It cannot say your teeth are healthy. It has no healthy category, so it always picks one of the five.",
+          "It cannot tell a photo of teeth from a photo of something else. A picture of a flower can still get an answer.",
+          "It only sees the surface. It cannot see between teeth, under the gums, bone loss or roots.",
+          "It learned from photos taken in clinics and found on the web, not from phone photos, so it may do worse on yours.",
+          "Its test results are on the optimistic side: the test photos were not split by patient."
+        ],
+        "body": [
+          "When the tool is unsure, or the photo is too dark, blurry or small, it says so instead of guessing."
+        ]
+      },
+      {
+        "heading": "When urgent care matters",
+        "body": [
+          "Facial swelling, fever, trouble swallowing or breathing, or severe pain all call for urgent care. The tool treats a yes to that question as urgent whatever the photo shows, and it never decides that on its own from a photo."
+        ]
+      },
+      {
+        "heading": "How the tool can improve",
+        "body": [
+          "Only if you choose to keep your photo. Dental professionals look at kept photos and give each one a label. The model is retrained now and then on those labels. A new version is tested on a fixed set of photos labelled by a dentist, and a person decides whether it goes live. The tool never changes itself from your photos.",
+          "The wording of the care tips is a draft that a dentist has not reviewed yet."
+        ]
+      },
+      {
+        "heading": "Who made it",
+        "body": [
+          "It began as a student's deep learning project and is being taken well past the course. It is not a medical device and is not approved as one."
+        ]
+      }
+    ]
+  },
+  "reviewer": {
+    "title": "Reviewer",
+    "loading": "Loading…",
+    "disabled": "The reviewer area is not switched on for this service.",
+    "loadError": "Something went wrong. Please try again.",
+    "signedInAs": "Signed in as {{name}}.",
+    "required": "{{n}} reviewer(s) must agree",
+    "logout": "Sign out",
+    "name": "Your name",
+    "nameHint": "Shown only to other reviewers, so it is clear who gave which label.",
+    "password": "Password",
+    "signIn": "Sign in",
+    "wrongPassword": "That password is not right.",
+    "rateLimited": "Too many attempts. Please wait a minute.",
+    "queueTitle": "Photos to label",
+    "empty": "Nothing to review right now.",
+    "photoAlt": "A kept photo to label",
+    "remaining_one": "1 photo waiting",
+    "remaining_other": "{{count}} photos waiting",
+    "modelSaid": "What the tool said",
+    "noPrediction": "The tool made no guess ({{outcome}}).",
+    "dontTrust": "Label what you see. The tool's guess can be wrong, and it is never used as a label.",
+    "yourLabel": "Your label",
+    "note": "Note (optional)",
+    "submit": "Save and next",
+    "saveError": "That label could not be saved. Please try again.",
+    "label": {
+      "healthy": "Healthy, nothing to see",
+      "not_a_teeth_photo": "Not a photo of teeth",
+      "unclear": "Unclear, cannot tell"
+    },
+    "outcome": {
+      "ok": "Tool gave a result",
+      "inconclusive": "Tool was not sure",
+      "poor_quality": "Tool asked for a retake"
+    },
+    "overviewTitle": "Overview",
+    "counts": "pending {{pending}} / agreed {{reviewed}} / unclear {{rejected}}",
+    "serving": "Serving model:",
+    "drift": "Drift check, by model version",
+    "noTraffic": "No analyses counted yet.",
+    "notEnough": "Not enough data yet to judge ({{recent}} recent, {{reference}} before).",
+    "steady": "Steady: nothing unusual.",
+    "stale": "Some model versions were trained on photos that have since been deleted. A retrain will leave them out, but those versions still carry what they learned:",
+    "staleItem": "{{version}} ({{status}}): {{count}} deleted photo(s)"
+  }
+}

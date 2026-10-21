@@ -1,0 +1,30 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+node_modules/
+dist/
+
+# runtime data, secrets and local databases
+data/
+*.db
+.env
+.env.*
+!.env.example
+frontend/test-results/
+frontend/playwright-report/
+
+# learning loop: generated or private
+ml/golden/images/
+ml/golden-dev/images/
+ml/manifests/
+ml/reports/
+ml/artifacts/versions/
+ml/artifacts/active_model.json
+
+# the training dataset and dataset-derived screenshots are not redistributed
+ANN data/
+docs/screenshots/
+.vscode/

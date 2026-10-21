@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Enamel and ink. Contrast checked against WCAG AA:
+   ink on bone 14.2, ink on enamel 15.6, ink on gum 10.2, ink on sage 8.3, muted on bone 6.3,
+   persimmon on bone 4.9, persimmon on enamel 5.4, enamel on persimmon 5.4.
+   Persimmon text on gum is only 3.6, so never put them together. */
+:root {
+  --bone: #f3eee4;
+  --enamel: #fbf9f4;
+  --ink: #10231e;
+  --muted: #4a5a55;
+  --gum: #e9c4ba;
+  --sage: #a9bfa4;
+  --persimmon: #b93a0b;
+  --rule: rgba(16, 35, 30, 0.22);
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bone); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--enamel); }
+  h1:focus { outline: none; box-shadow: none; }
+  ::selection { background: var(--gum); color: var(--ink); }
+}
+
+@layer components {
+  .label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+}
+
+/* The confidence bar draws once; the heatmap fades through a transition set in the component. */
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.draw { transform-origin: left; animation: draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise { animation: rise 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .draw, .rise { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
