@@ -4,7 +4,7 @@ A web app where someone photographs their teeth and gets a screening result: wha
 
 **It is a screening aid, not a diagnosis.** It is for the general public, not dentists. Read [Known limits](#known-limits-read-this) before showing it to anyone.
 
-> **Status: a test deployment, not production.** It began as a deep learning course project (the notebook is `dental_cnn_classification.ipynb`, frozen). Legal text is DRAFT, the care advice has not been reviewed by a dentist, and the golden set is a dev set. See [What is still open](#what-is-still-open).
+> **Status: a test deployment, not production.** It began as a deep learning course project (the original notebook is not part of this repo). Legal text is DRAFT, the care advice has not been reviewed by a dentist, and the golden set is a dev set. See [What is still open](#what-is-still-open).
 
 ## What it does
 
@@ -31,6 +31,14 @@ make e2e-csp         # builds the app, serves it from the API, proves the Conten
 
 Settings are environment variables; every one is listed, with comments, in [.env.example](.env.example). The reviewer page is off until `REVIEWER_PASSWORD` is set.
 
+## What is in this repo (and what is not)
+
+In: the FastAPI backend, the React frontend, the model code and the trained checkpoint (`ml/artifacts/mobilenetv2_dental.pt`, 8.7 MB), the learning loop, the dev golden set manifest, tests, Docker files and all docs.
+
+Not in: the training dataset (about 12,000 photos from a public Kaggle dental dataset, not redistributed here), any user photos, databases, secrets or `.env` files, retrained model versions (`ml/artifacts/versions/`), and screenshots made from dataset photos. To retrain or seed the dev golden set you must download the dataset yourself and point `--data-root` at it, for example `python -m ml.retrain --data-root "ANN data"`.
+
+The five classes (calculus, caries, discoloration, gingivitis, ulcer) are read from the checkpoint, never hardcoded.
+
 ## How it is put together
 
 ```
@@ -46,6 +54,41 @@ scripts/    placeholders.py (the to-do list), seed_dev_golden.py
 - **Privacy by default:** nothing is stored unless the user opts in. Kept photos are re-encoded (no EXIF or GPS), stored under a random id with no IP, location or user agent, and deletable with a code. Location and typed places are never stored or logged. Details in [docs/stage1-README.md](docs/stage1-README.md) and the privacy page.
 - **Learning loop:** opt-in photos, human review, manifest, retrain, a frozen golden set, a gate, then a manual promotion. The model never updates itself. See [docs/learning-loop.md](docs/learning-loop.md).
 - **Hardening:** a rate limit on every route, security headers and a strict Content-Security-Policy on every response, CORS locked to the named origin, trusted hosts, structured logs with no personal data, and startup checks that refuse weak production settings. See [docs/deploy.md](docs/deploy.md).
+
+## API
+
+All routes are rate limited and return the security headers, including errors. The client address comes from `client_ip`, which trusts `X-Forwarded-For` only when `TRUST_PROXY=true`.
+
+| Route | What it does |
+|---|---|
+| `GET /api/health` | liveness, and which model version is serving |
+| `GET /api/policy-version` | current policy version the consent screen records |
+| `POST /api/consent` | records consent (policy version, purposes, timestamp). No names, emails or accounts |
+| `POST /api/analyze` | the screening call: photo in, finding, model confidence, heatmap, urgency, tips out. Stores the photo only if `contribute` is true |
+| `POST /api/clinics` | nearby dentists through the `ClinicProvider` (OpenStreetMap or Google) |
+| `POST /api/geocode` | typed city or pincode to coordinates. Never stored or logged |
+| `POST /api/data/delete` | deletes everything under a deletion code and leaves only a tombstone |
+| `/api/reviewer/*` | login, logout, queue, photo, review and overview for the protected reviewer page. Off until `REVIEWER_PASSWORD` is set |
+
+## Configuration
+
+Every setting is an environment variable and is listed with comments in [.env.example](.env.example); a test fails if one is missing there. Main groups:
+
+- **Model and thresholds:** `MODEL_PATH`, `ACTIVE_MODEL`, `MODEL_REGISTRY_DIR`, `MIN_CONFIDENCE`, `MIN_MARGIN`, the `QUALITY_*` limits.
+- **Security:** `ENVIRONMENT`, `ALLOWED_ORIGINS`, `ALLOWED_HOSTS`, `TRUST_PROXY`, the rate limits, `REVIEWER_PASSWORD`, `SESSION_SECRET`, `COOKIE_SECURE`. `ENVIRONMENT=production` turns weak values into startup errors.
+- **Storage and privacy:** `DATA_DIR`, `DATABASE_URL`, `STORAGE_BACKEND` (local or S3), `RETENTION_MONTHS`, `POLICY_VERSION`.
+- **Clinics:** `CLINIC_PROVIDER`, `CLINIC_RADIUS_M`, `GOOGLE_PLACES_API_KEY`, `OVERPASS_URL`, `GEOCODE_URL`.
+- **Learning loop:** `REVIEWERS_REQUIRED`, `RETRAIN_MIN_NEW`, `RETRAIN_MAX_AGE_DAYS`, `GATE_MAX_RECALL_DROP`, `DRIFT_THRESHOLD`, `GOLDEN_DIR`.
+
+The model in use is chosen by `ACTIVE_MODEL`, then the pointer file `ml/artifacts/active_model.json`, then the built-in baseline.
+
+## Rules this project keeps
+
+- No photo is stored unless the separate, unticked-by-default "keep my photo" box is ticked. Otherwise it lives in memory for the one request.
+- Images and coordinates are never logged. Logs only use the fields in `backend/app/logs.py`. Run uvicorn with `--no-access-log`.
+- No analytics, trackers, or third-party fonts and scripts. The strict CSP allows only our own origin.
+- Never train on unreviewed photos or on the model's own predictions. Never auto-promote a model.
+- Legal text stays marked `DRAFT, needs legal review`, with `[[PLACEHOLDER]]` for anything the owner must supply.
 
 ## Known limits (read this)
 
@@ -73,6 +116,10 @@ Only the owner can supply these; each is tracked in [docs/PLACEHOLDERS.md](docs/
 ## Tests
 
 `cd backend && python -m pytest` (about 2 minutes: the retraining tests really train a small model), `cd frontend && npm test`, `make e2e`, `make e2e-csp`. Together they cover: notebook parity (1e-4), the quality gate, every upload failure, nothing stored without opt-in, EXIF and GPS stripping, deletion codes, retention, every clinic provider against mocked responses, the manifest and gate rules, rollback, drift flags, security headers on every route and error, a rate limit on every route, a Content-Security-Policy that holds in a real browser, accessibility (axe) on every page at 360px and 1280px, and the copy rules.
+
+## License
+
+[[PLACEHOLDER]] The owner has not chosen a license. Until one is added, all rights are reserved. The training dataset has its own license and is not part of this repo.
 
 ## Test deployment
 
