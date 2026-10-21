@@ -1,10 +1,24 @@
-# Dental screening
+<h1 align="center">Dental screening</h1>
 
-A web app where someone photographs their teeth and gets a screening result: what the model noticed, a heatmap of where it looked, how urgent it seems, and general care tips. It then points to dentists nearby. If the person chooses, their photo helps the model improve, through a reviewed, controlled loop.
+<p align="center">
+  Photograph your teeth, get a screening result with a heatmap of what the model looked at, an urgency level, general care tips and dentists nearby.
+</p>
+
+<p align="center">
+  <img alt="python" src="https://img.shields.io/badge/python-3.13-14110F?style=flat-square&labelColor=C8452B">
+  <img alt="fastapi" src="https://img.shields.io/badge/backend-FastAPI-14110F?style=flat-square&labelColor=C8452B">
+  <img alt="react" src="https://img.shields.io/badge/frontend-React%20%2B%20TS-14110F?style=flat-square&labelColor=C8452B">
+  <img alt="pytorch" src="https://img.shields.io/badge/model-MobileNetV2-14110F?style=flat-square&labelColor=C8452B">
+  <img alt="status" src="https://img.shields.io/badge/status-test%20deployment-14110F?style=flat-square&labelColor=9C8F78">
+</p>
+
+If the person chooses, their photo helps the model improve, through a reviewed, controlled loop.
 
 **It is a screening aid, not a diagnosis.** It is for the general public, not dentists. Read [Known limits](#known-limits-read-this) before showing it to anyone.
 
 > **Status: a test deployment, not production.** It began as a deep learning course project (the original notebook is not part of this repo). Legal text is DRAFT and skipped for now, the care advice wording was approved by a dentist on 2026-10-21 (reviewer name not yet recorded), hosting is on hold, and the golden set is a dev set. See [What is still open](#what-is-still-open).
+
+**Jump to:** [What it does](#what-it-does) · [Quick start](#quick-start) · [How it is put together](#how-it-is-put-together) · [API](#api) · [Known limits](#known-limits-read-this) · [Tests](#tests)
 
 ## What it does
 
@@ -31,11 +45,15 @@ make e2e-csp         # builds the app, serves it from the API, proves the Conten
 
 Settings are environment variables; every one is listed, with comments, in [.env.example](.env.example). The reviewer page is off until `REVIEWER_PASSWORD` is set.
 
+## Deploying
+
+For a real deployment, follow [docs/deploy.md](docs/deploy.md): one Docker image (CPU-only), `docker compose up`, a TLS reverse proxy in front, and a daily retention job. Docker is not installed on the development machine, so the Dockerfile and compose file have been checked by tests of their key properties but **not built yet**.
+
 ## What is in this repo (and what is not)
 
 In: the FastAPI backend, the React frontend, the model code and the trained checkpoint (`ml/artifacts/mobilenetv2_dental.pt`, 8.7 MB), the learning loop, the dev golden set manifest, tests, Docker files and all docs.
 
-Not in: the training dataset (about 12,000 photos from a public Kaggle dental dataset, not redistributed here), any user photos, databases, secrets or `.env` files, retrained model versions (`ml/artifacts/versions/`), and screenshots made from dataset photos. To retrain or seed the dev golden set you must download the dataset yourself and point `--data-root` at it, for example `python -m ml.retrain --data-root "ANN data"`.
+Not in: the training dataset (about 12,000 photos from a public Kaggle dental dataset, not redistributed here), any user photos, databases, secrets or `.env` files, other retrained model versions (only the promoted one ships, in `ml/artifacts/versions/`), and screenshots made from dataset photos. To retrain or seed the dev golden set you must download the dataset yourself and point `--data-root` at it, for example `python -m ml.retrain --data-root "ANN data"`.
 
 The five classes (calculus, caries, discoloration, gingivitis, ulcer) are read from the checkpoint, never hardcoded.
 
@@ -121,7 +139,3 @@ Only the owner can supply these; each is tracked in [docs/PLACEHOLDERS.md](docs/
 ## License
 
 [[PLACEHOLDER]] The owner has not chosen a license. Until one is added, all rights are reserved. The training dataset has its own license and is not part of this repo.
-
-## Test deployment
-
-For a real deployment, follow [docs/deploy.md](docs/deploy.md): one Docker image (CPU-only), `docker compose up`, a TLS reverse proxy in front, and a daily retention job. Docker is not installed on the development machine, so the Dockerfile and compose file have been checked by tests of their key properties but **not built yet**.
