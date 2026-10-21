@@ -6,7 +6,7 @@
 A person photographs their teeth and gets: what the model noticed ("possible signs of ..."), how strongly the model favours that result ("model confidence"), a heatmap of where it looked, how urgent it seems (routine, soon, urgent), general care tips, and a list of nearby dentists. If they choose, they can let their photo help improve the model.
 
 ## How it was built
-- **Model:** MobileNetV2 fine-tuned on about 3,600 dental photos in five classes (tartar, tooth decay, discoloration, gum inflammation, mouth ulcer). Class names are read from the saved model, never typed into the code. Grad-CAM draws the heatmap.
+- **Model:** MobileNetV2 fine-tuned on a public Kaggle dental photo dataset, five classes (tartar, tooth decay, discoloration, gum inflammation, mouth ulcer). Class names are read from the saved model, never typed into the code. Grad-CAM draws the heatmap.
 - **Backend:** FastAPI. **Frontend:** React and TypeScript, with accessibility checks at phone and desktop width.
 - **Learning loop:** opted-in photos are reviewed by a person, then used to retrain a candidate model. A frozen test set and a gate decide whether it is any better, and a human promotes it. The model never updates itself and never trains on its own predictions.
 - **Testing:** 253 backend tests, 72 frontend tests and 28 browser tests. They cover the quality gate, privacy rules, security headers, rate limits and the wording rules.
