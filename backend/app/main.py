@@ -103,7 +103,8 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
 
     def advice_for(label: str) -> dict:
         entry = advice["classes"][label]
-        return {"summary": entry["summary"], "tips": entry["sections"]["at_home"], "sections": entry["sections"]}
+        return {"summary": entry["summary"], "tips": entry["sections"]["at_home"], "sections": entry["sections"],
+                "look_alike": entry.get("look_alike")}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

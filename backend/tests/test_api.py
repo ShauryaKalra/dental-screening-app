@@ -139,6 +139,21 @@ def test_advice_copy_rules():
     assert {v["urgency"] for v in ADVICE["classes"].values()} <= {"routine", "soon"}
 
 
+def test_look_alike_notes():
+    """Tartar and gum inflammation are easy to mix up in photos, so each one's advice says so. The note is plain text, no claims."""
+    for label in ("calculus", "gingivitis"):
+        note = ADVICE["classes"][label]["look_alike"]
+        assert "look alike" in note and "dentist" in note
+    assert all("look_alike" not in v for k, v in ADVICE["classes"].items() if k not in ("calculus", "gingivitis"))
+
+
+def test_look_alike_reaches_the_response(client):
+    """The API passes the note through when the class has one, and null otherwise."""
+    d = post(client, make_jpeg()).json()
+    if d["status"] == "ok":
+        assert "look_alike" in d["advice"]
+
+
 def test_advice_has_no_medicines_or_brands():
     text = json.dumps(ADVICE).lower()
     for word in ("chlorhexidine", "ibuprofen", "paracetamol", "antibiotic", "antiseptic", "gel", "tablet", "prescri"):

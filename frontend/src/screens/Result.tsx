@@ -44,6 +44,9 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
   <section aria-labelledby="s2" className="space-y-4">
     <SectionHead n={num.advice} title={t("result.adviceTitle")} id="s2" />
     <p>{res.red_flag ? advice.summary : content("summary", advice.summary)}</p>
+    {advice.look_alike && !res.red_flag && (
+      <p className="border-l-2 border-ink pl-4"><span className="label">{t("result.lookAlikeTitle")}</span><br />{advice.look_alike}</p>
+    )}
     <div className="border-y border-rule">
       <Fold title={t("result.about")} open><p>{content("sections.about", sec.about)}</p></Fold>
       <Fold title={t("result.atHome")} open><List items={tips} /></Fold>

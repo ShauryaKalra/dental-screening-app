@@ -135,6 +135,30 @@ describe("analysis flow", () => {
   });
 });
 
+describe("look-alike note", () => {
+  const run = async (advice: AnalyzeResponse["advice"]) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", reply({ advice }));
+    setup();
+    await toCapture(user);
+    await upload(user);
+    await user.click(screen.getByRole("button", { name: "Skip this question" }));
+    await screen.findByText("Possible signs of tooth decay");
+  };
+  const base = OK.advice!;
+
+  it("is shown when the advice carries one", async () => {
+    await run({ ...base, look_alike: "Tartar and gum inflammation often look alike." });
+    expect(screen.getByText("Worth knowing")).toBeInTheDocument();
+    expect(screen.getByText(/often look alike/)).toBeInTheDocument();
+  });
+
+  it("is absent when the advice has none", async () => {
+    await run(base);
+    expect(screen.queryByText("Worth knowing")).toBeNull();
+  });
+});
+
 describe("problem states", () => {
   const cases: [string, Partial<AnalyzeResponse>, RegExp][] = [
     ["inconclusive", { status: "inconclusive", top: null, advice: null, heatmap: null }, /could not tell/],

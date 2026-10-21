@@ -1,6 +1,7 @@
 export interface Advice {
   summary: string;
   tips: string[];
+  look_alike?: string | null;      // set for findings that are easy to mix up with another one
   sections: { about: string; at_home: string[]; avoid: string[]; see_dentist: string };
 }
 
