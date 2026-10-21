@@ -24,7 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ml.gradcam import gradcam
 from ml.labels import NO_ADVICE
-from ml.model import load_checkpoint
+from ml.model import load_checkpoint, read_temperature
 from ml.preprocess import open_image, to_tensor
 from ml.registry import ensure_baseline, resolve_model
 
@@ -109,6 +109,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
     async def lifespan(app: FastAPI):
         ckpt_path, version = resolve_model(cfg)          # ACTIVE_MODEL, else the registry pointer, else the original checkpoint
         model, classes, img_size = load_checkpoint(ckpt_path)
+        app.state.temperature = read_temperature(ckpt_path)      # 1.0 for the original model
         for p in model.parameters():
             p.requires_grad_(True)       # required by Grad-CAM; the prediction path runs under no_grad
         missing = set(classes) - set(advice["classes"]) - NO_ADVICE
@@ -256,7 +257,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
         model, classes = app.state.model, app.state.classes
         x = to_tensor(im, app.state.img_size)
         with torch.no_grad():
-            probs = torch.softmax(model(x), 1)[0]
+            probs = torch.softmax(model(x) / app.state.temperature, 1)[0]
         order = torch.argsort(probs, descending=True).tolist()
         predictions = [{"label": classes[i], "confidence": round(float(probs[i]), 4)} for i in order]
         top_p, margin = float(probs[order[0]]), float(probs[order[0]] - probs[order[1]])

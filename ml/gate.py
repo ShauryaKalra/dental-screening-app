@@ -12,7 +12,7 @@ from sqlmodel import Session
 
 from backend.app.db import ModelVersion
 from ml import golden as golden_set
-from ml.model import load_checkpoint
+from ml.model import load_checkpoint, read_temperature
 from ml.preprocess import open_image, to_tensor
 
 REPORT_DIR = Path(__file__).parent / "reports"
@@ -23,10 +23,11 @@ BINS = 10
 def predict(ckpt: Path, files: list[tuple[Path, str]]) -> tuple[np.ndarray, list[str]]:
     """Softmax probabilities for each image, using exactly the serving preprocessing."""
     model, classes, size = load_checkpoint(ckpt)
+    temperature = read_temperature(ckpt)             # the same calibration the API applies, so confidences match what users see
     out = []
     with torch.no_grad():
         for path, _ in files:
-            out.append(torch.softmax(model(to_tensor(open_image(Path(path).read_bytes()), size)), 1)[0].numpy())
+            out.append(torch.softmax(model(to_tensor(open_image(Path(path).read_bytes()), size)) / temperature, 1)[0].numpy())
     return (np.stack(out) if out else np.empty((0, len(classes)))), classes
 
 
@@ -62,7 +63,7 @@ def metrics(probs: np.ndarray, model_classes: list[str], truth: list[str]) -> di
 
 
 def compare(champion: dict, challenger: dict, n_golden: int, max_recall_drop: float = MAX_RECALL_DROP,
-            minimum: int = golden_set.GATE_MINIMUM) -> dict:
+            minimum: int = golden_set.GATE_MINIMUM, dev_set: bool = False) -> dict:
     checks = []
     gain = challenger["macro_f1"] - champion["macro_f1"]
     checks.append({"name": "macro_f1_beats_champion", "ok": gain > 0,
@@ -83,9 +84,11 @@ def compare(champion: dict, challenger: dict, n_golden: int, max_recall_drop: fl
         verdict = "reject"
     elif n_golden < minimum:
         verdict = "recommend"          # looks better, but too few golden photos to trust: a person must decide
+    elif dev_set:
+        verdict = "recommend"          # a dev set is not evidence: it can show the gate working, never earn a pass
     else:
         verdict = "pass"
-    return {"verdict": verdict, "checks": checks, "n_golden": n_golden, "minimum_for_pass": minimum, "macro_f1_gain": round(gain, 4)}
+    return {"verdict": verdict, "checks": checks, "n_golden": n_golden, "minimum_for_pass": minimum, "macro_f1_gain": round(gain, 4), "dev_set": dev_set}
 
 
 def _bar(n: int, top: int) -> str:
@@ -97,7 +100,9 @@ def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict,
          f"**Verdict: {comp['verdict']}**", ""]
     if golden_note:
         L += [f"Golden set note: {golden_note}", ""]
-    if comp["verdict"] == "recommend":
+    if comp["verdict"] == "recommend" and comp.get("dev_set"):
+        L += ["The challenger meets the checks, but the golden set is a DEV set (not dentist-labelled, not phone photos), so the gate cannot pass it. Promotion is your decision.", ""]
+    elif comp["verdict"] == "recommend":
         L += ["The challenger looks better, but there are too few golden photos for the gate to pass it. Promotion is your decision.", ""]
     if comp["verdict"] == "no_data":
         L += ["There are no golden photos, so nothing could be measured.", ""]
@@ -130,10 +135,10 @@ def run_gate(session: Session, version_id: str, champion_ckpt: Path, champion_id
     champ_p, champ_classes = predict(Path(champion_ckpt), files)
     chall_p, chall_classes = predict(Path(row.artifact_path), files)
     champ, chall = metrics(champ_p, champ_classes, truth), metrics(chall_p, chall_classes, truth)
-    comp = compare(champ, chall, len(files), max_recall_drop)
+    g = golden_set.load(golden_root)
+    comp = compare(champ, chall, len(files), max_recall_drop, dev_set=str(g.get("note") or "").startswith("DEV SET"))
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    g = golden_set.load(golden_root)
     doc = {"version": version_id, "champion": champion_id, "golden_version": g["version"], "golden_note": g.get("note"), "golden_dir": str(golden_root),
            "champion_metrics": champ, "challenger_metrics": chall, "comparison": comp}
     (out_dir / f"{version_id}.json").write_text(json.dumps(doc, indent=1))

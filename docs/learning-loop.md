@@ -32,6 +32,26 @@ golden-seed/caries/*.jpg   golden-seed/calculus/*.jpg   golden-seed/healthy/*.jp
 
 The labels must come from a dentist. Then `python -m ml.golden seed golden-seed --checkpoint ml/artifacts/mobilenetv2_dental.pt`. Photos are re-encoded, so EXIF and GPS are removed. Grow it later with the same command (a new version). The images live in `ml/golden/images/` (git-ignored); the version files in `ml/golden/versions/` record hashes and labels. **Until there are 100 golden photos the gate can only recommend**, so your promotion would be an override with a written reason.
 
+## The data protocol (why the original model was weak on calculus)
+
+A real calculus photo was shown as "tooth decay, 100%". Tracing it back found a data problem, not a bug in the app:
+
+- The dataset is full of near-duplicate copies: 1,296 calculus photos are only 151 distinct pictures, and 2,349 gingivitis photos are 270.
+- The course notebook grouped near-duplicates with single-link at 6 bits. Single-link chains look-alike photos together (A is close to B, B to C, so A, B and C become "the same"), and at 6 bits that produced **one group of 2,354 images, 17% of the dataset, spanning all five classes**. Because that group had several labels, it was dropped as a "label conflict", along with 710 calculus and 1,212 gingivitis photos. The model was left with **91 distinct calculus pictures** to learn from.
+- The notebook also kept one image per group and discarded the other copies.
+
+`ml/retrain.py` now uses the corrected protocol (`ml/data.py`: `clean_group_ids`, `group_split`, `leak_mask`):
+1. Group copies of the same picture tightly (2 bits), so nothing chains. The biggest group is 161 images, not 2,354.
+2. Drop a group only if its members truly carry different labels (the same picture filed under two classes). That is 1,639 images, about half of what the chained blob took.
+3. Keep every image of every other group. Split whole groups into train, validation and test, keeping each class's share.
+4. Keep held-out data clean without merging: anything in train or validation within 6 bits of a held-out image is removed from training.
+
+Effect on distinct training pictures: calculus 91 to 178, gingivitis 206 to 503, and 1,246 images come back from the discarded blob. What stays hard is real: 757 of the 1,296 calculus photos are the same pictures filed under gingivitis too. A photo with tartar and inflamed gums genuinely is both, and a single-label classifier has to pick one.
+
+**Calibration.** The original model reports near-100% confidence even when wrong. `ml/retrain.py` now fits one temperature on the validation set and stores it in the checkpoint. The API and the gate divide the logits by it before the softmax, which softens over-confident answers and never changes which class wins. The original model has no temperature (1.0), so it is served exactly as before.
+
+`python scripts/compare_champion.py <checkpoint>` compares a challenger with the champion on the same held-out photos, and also on the images the champion cannot have trained on (the ones the notebook threw away), so a win is not an accident of who trained on what.
+
 ## The dev golden set (for testing the gate before real photos exist)
 
 `ml/golden-dev/` holds 134 images (30 per class, fewer for the two rare classes: 14 calculus, 30 gingivitis of 31 available) sampled from the original dataset's retraining test split: `make golden-dev` (or `python scripts/seed_dev_golden.py`). Use it by setting `GOLDEN_DIR=ml/golden-dev` for `ml.gate`, `ml.build_manifest` and `ml.retrain`.

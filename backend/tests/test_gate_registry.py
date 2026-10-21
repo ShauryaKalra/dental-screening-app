@@ -106,6 +106,14 @@ def test_gate_verdicts():
     assert compare(champ, synth(0.80, {"a": 0.9, "b": 0.8}), 500, max_recall_drop=0.0)["verdict"] == "pass"
 
 
+def test_a_dev_golden_set_can_never_earn_a_pass():
+    champ, chall = synth(0.70, {"a": 0.7, "b": 0.7}), synth(0.80, {"a": 0.9, "b": 0.8})
+    assert compare(champ, chall, 500)["verdict"] == "pass"
+    c = compare(champ, chall, 500, dev_set=True)
+    assert c["verdict"] == "recommend" and c["dev_set"] is True
+    assert compare(champ, synth(0.60, {"a": 0.9, "b": 0.8}), 500, dev_set=True)["verdict"] == "reject"      # but it can still reject
+
+
 def test_recall_drop_allowance_is_configurable():
     champ = synth(0.70, {"a": 0.9})
     chall = synth(0.80, {"a": 0.8})

@@ -1,24 +1,24 @@
 {
  "version": 1,
- "created_at": "2026-10-21T04:17:26Z",
+ "created_at": "2026-10-21T05:13:52Z",
  "note": "DEV SET: sampled from the original Kaggle dataset's retraining test split. Labels come from the dataset, not a dentist, these are not phone photos, and some images may have been in the original champion's training data. For exercising the gate only, never for judging models.",
  "parent": null,
- "hash": "50c1b825c988c65af7a41670f8e05fa76b0516d9d1bb3e3ec9d0760d57259044",
+ "hash": "b9cfe1889a7397437922c774ee7d736e3ca9b14759baea19c6f6a66c54f71353",
  "items": [
   {
-   "sha256": "85efbe9340314d04d608518123121b9c45dd45cc671d72c4618e4e57a70cf392",
+   "sha256": "8a0f771149cb4239837c9085343bb010977e14bed27521cf8de53bbe4e93ec3a",
    "label": "calculus"
   },
   {
-   "sha256": "80bec4e6398dfa6fee9cafdc58378cc7d6340b3d774d56379443b96ca0955960",
+   "sha256": "0517da383fd6ddf51d15ba332d36039339114c51dd2cc5cb85658788681c3d57",
    "label": "calculus"
   },
   {
-   "sha256": "d1dcdd53dd09aee627ec202882cf740dd6b2996b3fb988824b140b93371737b5",
+   "sha256": "c9111a29814a7b33104d687ae90fe643962ee934e05a5b57b88af72aaa16849b",
    "label": "calculus"
   },
   {
-   "sha256": "654d0122f30078d5a7425d242370bfc08ab79d98b85eed5e7196f409b7604ed8",
+   "sha256": "b12cd5b7b1042256af2189d0d6de0fe2d3afb1ad87a6c588da0ccd2e8f4d1999",
    "label": "calculus"
   },
   {
@@ -26,23 +26,91 @@
    "label": "calculus"
   },
   {
-   "sha256": "5cef0b687091660784693b6c9bd34a00d0d886f7c1cf9306e98bdf4835cd2fe3",
+   "sha256": "3ea6ab34615d0e8f4b10013a43830745e56919b680cc908b3f49051933e213fc",
    "label": "calculus"
   },
   {
-   "sha256": "7eea333ffabfde8ac5ea98030e5e52377053368302da589c4aa4f757544715d0",
+   "sha256": "084c82261f2df42fbbaafd90e0ef3b6f3548167e8b474ccb9da65f7a2463c351",
    "label": "calculus"
   },
   {
-   "sha256": "18ad3dd88c1cadff1c4fec40f7a93cc76873f486e44625f99fd957dca36271d5",
+   "sha256": "bc3d88eb3d106d9e88a1a529e737448f7393de9234e404eee9706bb012e99f98",
    "label": "calculus"
   },
   {
-   "sha256": "5b57c606e19cdc4b1f4568ae782a4afe5a402e12a2ae80ed9afa66ed3fa31287",
+   "sha256": "a43dcb7e1ac9cd7fc7e008627e77f55f036855ab7742d27a19f108cb7762ba55",
    "label": "calculus"
   },
   {
-   "sha256": "85ba0f7f1efa435090e455f3c246cdb648149538c2a0d16caa1fd392fdd1ddfa",
+   "sha256": "0d8ee3eb4c7ed6ab088de8fe4d3c202048d260685ac73af6323371fa4d4a654f",
+   "label": "calculus"
+  },
+  {
+   "sha256": "a8986bebafd925a5465585c5e028e2bf6b555d360d746bcf165fac35f3d01a21",
+   "label": "calculus"
+  },
+  {
+   "sha256": "546e745d202d9b9bc334c8b47c9123c72d76ac79affd538542de872591c8a6b5",
+   "label": "calculus"
+  },
+  {
+   "sha256": "c93b86d1b3a32e9cf11f20dbef234b747f5f32b618bce51ed8610a5f63d31042",
+   "label": "calculus"
+  },
+  {
+   "sha256": "2fa949cc93f0172bf46df7dc856ebe2c619104c5a5df90acf60f4d5dd884ecc4",
+   "label": "calculus"
+  },
+  {
+   "sha256": "284058944e5a7baf34300568d1be6066000ac977f8c154fb96ff4d129c52fea4",
+   "label": "calculus"
+  },
+  {
+   "sha256": "39183255295e69c19c56bb4b970dacfd4afc275597d8224b728dc7c8cd2f9a61",
+   "label": "calculus"
+  },
+  {
+   "sha256": "58b018e901b543815091e44b5b1e672d0fdbb6f5a7243b6c4405b07cb5909ea3",
+   "label": "calculus"
+  },
+  {
+   "sha256": "5b18beba8b5f23a9c1b77c50f53378df5741934567ebb982e4b1b0f7f4596b91",
+   "label": "calculus"
+  },
+  {
+   "sha256": "7c6136e6c7b478dd88c8eb360a5339dd1dbd947cd6a53f02d053ef77e8017227",
+   "label": "calculus"
+  },
+  {
+   "sha256": "65f8553611a2f2aa111fee2a91afb34dd02bab2c8b39d0cd1e31348fa1db03d9",
+   "label": "calculus"
+  },
+  {
+   "sha256": "6ae12d238c376978ba6f0fc6578d5d490edaafd1422c5c537fb8ead22af26af4",
+   "label": "calculus"
+  },
+  {
+   "sha256": "8e48965bd4ebc04e6d19179d79c730df13fc07b2b4d42ee62fa0f0d243429c18",
+   "label": "calculus"
+  },
+  {
+   "sha256": "f45d52c17c7b811bd743ef608fb0b325807b6eb4a6113d608a0348df8cd09478",
+   "label": "calculus"
+  },
+  {
+   "sha256": "45f90eafcc2cc9e27f6c383ecc9871d94bc53a92a0ccc7b6130db7e17f04b58e",
+   "label": "calculus"
+  },
+  {
+   "sha256": "07f2be65c135922d8e7df301a10cd68f67a05a8502f9861bf89fdfe1634070e1",
+   "label": "calculus"
+  },
+  {
+   "sha256": "67c75be1be7800d1d1fac94a51dcab524c5f34eb1c465aa9e95dce796d4ecce7",
+   "label": "calculus"
+  },
+  {
+   "sha256": "3ae7e7af2824a984a5384615d4a7db1ac91578c0aca09ebbf13e765997f4fbe8",
    "label": "calculus"
   },
   {
@@ -50,151 +118,143 @@
    "label": "calculus"
   },
   {
-   "sha256": "62461939d502485000921b7b9fbe8653e79645b6da95399a573a9a556551595a",
-   "label": "calculus"
-  },
-  {
-   "sha256": "3c14a6264a3077e1f36c6230d768a9607a497d0682831c7d1e4f377dbe346438",
-   "label": "calculus"
-  },
-  {
-   "sha256": "460ca23b471684c75a23562ac0bcc1ce600e6bb29c1a6a9b39ffedc08b2eed54",
-   "label": "calculus"
-  },
-  {
-   "sha256": "6eb9225462be8e664f196ba931f93bcbcfe182dd87a14821a6557352f6d6eef3",
+   "sha256": "5788753806d3cd0d344614a72cb8e9cb0c05cc2a074e68f144863284b80b2368",
    "label": "caries"
   },
   {
-   "sha256": "0b6258f43a99370359cc74beaddf54d5866140f8367e787d7c4b60e58b73b606",
+   "sha256": "0116ecbbd9131a0996f10906db373e0f0505460bf82fe9eba541529756dfd7ee",
    "label": "caries"
   },
   {
-   "sha256": "a55dfa9763ac88ed9c3cab713a135599b2ac5e6584b816acd24b2251eb44f5a0",
+   "sha256": "a43f60b6c9e416dbd2584af6089acf7ed8092f8ffe6c40a7fd3667bb92e49db1",
    "label": "caries"
   },
   {
-   "sha256": "c725442805e2804f8bdbe1002edd13ac7b850884f0701e08e6865de18980879a",
+   "sha256": "caa93017b8f832112116daaf56a7af61c83dbc0a288945299242aa6ec76eae4e",
    "label": "caries"
   },
   {
-   "sha256": "ec1ee22be9ef91071fdccf604661085681ecfbbb8c0b3d1c1756171b37874802",
+   "sha256": "f2737d8d6f203e8e22afa07d40baaed08ecaa3eb6509869f429014ca45c88d8e",
    "label": "caries"
   },
   {
-   "sha256": "59f3ae624467f9897a74b14e72094500838a667c1e6a779cdb3de00bc904e576",
+   "sha256": "a8044e745b1a4031d01f2e3e6977debe014a6870bf46cdce915064d03171ad0e",
    "label": "caries"
   },
   {
-   "sha256": "05b8059e12716fd653482840313f2afccb6e87e1ad196041b0ffff5b34a5dd72",
+   "sha256": "cdb275a3de19c84f7fa747abccb20543a06ae5096962e92c978d062fafec2ca9",
    "label": "caries"
   },
   {
-   "sha256": "565113d0653ffede7496df2e7de76a43c966a8ead78c74c57898242cae62f34d",
+   "sha256": "1d6a670a1201c0920ad7c5489bab114772617930b7139c95f641298b492413c3",
    "label": "caries"
   },
   {
-   "sha256": "36d57e8bd8f65d846ed9610b2528278ab9231874c31f8f8833e9285bef4dd022",
+   "sha256": "38b0490d772a4f4c0274b51ffbc1bcee8505cb64f3cd9759e35769ca41e0ac9c",
    "label": "caries"
   },
   {
-   "sha256": "7c9dd47c2d3ef5327aeadfecbe039163953b83c1e5f585731a63c50e77be0476",
+   "sha256": "2496c47f984b0b1ed6379c2a0f95552875f5a54b7ea5de1b9fdc82567dfb31c9",
    "label": "caries"
   },
   {
-   "sha256": "f2fbe468093fce03b5f1ec7db92bb09680a2a920a57ce4715a5f91c25c736e81",
+   "sha256": "f32aab96321562ee559de06269fb38834e616cd85e5f4f3f9ca578a8822bff3e",
    "label": "caries"
   },
   {
-   "sha256": "a0c045853a496eb1d2c121d0ddfa4194de57f2852a5355251f80344983b50aed",
+   "sha256": "2cd6a74196617f899b4add9b87a0f9c690c1e4b7c6232fdfdd75623d4f49dbdd",
    "label": "caries"
   },
   {
-   "sha256": "45571c76e065dabbe8fb412dd39b2241fc51dfe24eb93c814bfa9be65d87f15f",
+   "sha256": "ea80b7957d77b0828fa611f296976a08e5e54623c3075afe239786dff3574875",
    "label": "caries"
   },
   {
-   "sha256": "9e623c5b2a33af252fe74da9f75e7f0b9bb8f3dd6db122b0eefd62de7676d10e",
+   "sha256": "f2e9bfc54d45997111ad6093041f170e67f6c5b31b1369a7cceb1c87d99c5da2",
    "label": "caries"
   },
   {
-   "sha256": "5cdcc6a9e55002491be39065e68baa80f476bf2f10a930a5523fa287e1d698d1",
+   "sha256": "7e0a1f3defbea2d37ba86896eec549ca05a1cfe60135e8ef57512c28c26108a8",
    "label": "caries"
   },
   {
-   "sha256": "a5e247c9c276d93ac9d1d5bf2596e49cb4ff320908c8bccb1b6d73039e61f5d1",
+   "sha256": "300064a3e4ecb1131f89d84aa6050eea1ccc836fadfe84ae243997f610f0dc06",
    "label": "caries"
   },
   {
-   "sha256": "4c8175233523ee80db29eac46f0d4aaf6914ed110dbf22ff550d1cac3c367e80",
+   "sha256": "fbaad5a8701b2629aca223020f7978507df9935077905b48ac1f85f334bc7818",
    "label": "caries"
   },
   {
-   "sha256": "bb4e3daeb42542680511e3cfdc136228aec0e6d3b215f937b6eb40d8d8ed34d0",
+   "sha256": "dd220cf000cda526ce1ebfa7718c489b4c3ad2e6430cca6face2f849f2b89014",
    "label": "caries"
   },
   {
-   "sha256": "574a01a8669880ab4514a431a82fc2df82eaef5dee5a7facf1a1a72eef150bfe",
+   "sha256": "c0ca8461e8a0b60c8d66d31334d934e90f8b525771bc58c759c1d7347d179115",
    "label": "caries"
   },
   {
-   "sha256": "e3373abb4bc07c2fe6f9a8ae610ab8217cece15c9d160785dda61265cbaf1382",
+   "sha256": "44ea3080c4eefe55f3fc1e45bb213426c59a4afd30be323fe0af6a5c659cee30",
    "label": "caries"
   },
   {
-   "sha256": "3985400d216ed5bc47e2d9c530be12d736fd8b8121c45b3a25167c481e423e80",
+   "sha256": "2fb72980535d7d78ef856d4c12b9f5df29a14209537a92805b4be4bd84b40935",
    "label": "caries"
   },
   {
-   "sha256": "931d45d34eb810c578c4d80a6104c825b3ff2fe985b9b8ef4169f28170a2cda3",
+   "sha256": "d6f6792637aef9715ab8c7f67a8bcb3a47d45b03e1ede6cb7229daaa28cfd36f",
    "label": "caries"
   },
   {
-   "sha256": "289b85eab174b5bb8ec80882f5c902010895f09db1508e3cbcddc8575956b858",
+   "sha256": "74ccd5248ce1525eea1214e02069dd441db42ec2eb123ffe5741d3b518df65c2",
    "label": "caries"
   },
   {
-   "sha256": "f0f6a5ac04bebbf062d43b04bc4c251356b4abefe1f332d9d3f505d7240b4d8b",
+   "sha256": "c05a2065442be1630914ed8f40b7d5718948917c09f5e2ad35f70837ecf0f5ad",
    "label": "caries"
   },
   {
-   "sha256": "a481bcdbcfc701388b8620e8e81802b4ec63c5b7f5d829446a67762e893487e5",
+   "sha256": "b9b483292d358b869d580237d8d2a57509612fe31da69f50648c07a77d114c8c",
    "label": "caries"
   },
   {
-   "sha256": "a707d4279e2d03f44b201635501d56cc01778bffb25e0de0358700d09e18c112",
+   "sha256": "e9fba42e6b8e63bb4aee6661a6ecfbd6f8a61a091a2811882bb0265fdd819cee",
    "label": "caries"
   },
   {
-   "sha256": "8ac3944a4ea749c9829334e173e7c8b7c34ea6bdc1eb39105a816846d7d6e2b6",
+   "sha256": "f4cf2e9f10eb00e2bd4bd0751691cc0d9f5cc45f1fae1c2a66c00af44d612a69",
    "label": "caries"
   },
   {
-   "sha256": "3ca9fad23f8263b660246024c0ef0ed3716112d5d8130c9f41456fb5541838d3",
+   "sha256": "cdd3ace2ee026babfcf82ffd0fa7daef5bb0a845d44b5e8014cb068da76c2892",
    "label": "caries"
   },
   {
-   "sha256": "a654c62f622f32f59b94009bce6110a6a5ef0f69a688dd398583e551195c71e4",
+   "sha256": "0c78d0d44b676a75bd89b325daf87374b3d9ce3ceeefe59cea3f3319aa5611a3",
    "label": "caries"
   },
   {
-   "sha256": "01c2230836c7607987451a92edb7191b05e924a8638524291996566145445f84",
+   "sha256": "4208cbee91b118b68047b03c659735a6f5453ec4fbb55c162ebc2a05c65bb8e3",
    "label": "caries"
   },
   {
-   "sha256": "6f051abe39e2c7594848d1ec1de494fa299b33ec0094589c5b551a61bfea3a44",
+   "sha256": "80c6013fa3d97e945d81013f310a29699608dd8ffab07f40d2bee863561392fd",
    "label": "discoloration"
   },
   {
-   "sha256": "535954ad19df028b63479635164472b8965c812ce07f0f826224727c8377367d",
+   "sha256": "253f1142c1ff3103ca84705ae2ef05a32dc74fa2eadf399c8d35abd41c46af87",
    "label": "discoloration"
   },
   {
-   "sha256": "3bfbe8a32b9e864a68479fed2b4b17c32c656bfe6eac500706f5c81507e6546f",
+   "sha256": "ec268a936a5f04f557ca0158b6271d8727a68c9f387af5901a2ba7c2e9e80c42",
    "label": "discoloration"
   },
   {
-   "sha256": "11b19de1676aa741cecb8505373cdb2f64383ba5bdc16e50c23e6f4df2c091b8",
+   "sha256": "d91cde0dcdeb36090de41df3215f91c31716c6398afb94220690591d1af9f7a7",
+   "label": "discoloration"
+  },
+  {
+   "sha256": "f2a66258f97591850ebe9a0e475b60331f593cd3f6899abe1121c24d00d02810",
    "label": "discoloration"
   },
   {
@@ -202,167 +262,131 @@
    "label": "discoloration"
   },
   {
-   "sha256": "5479512cf63e2cc9e041a75b102be8b4a6c49d44a52fe931b1fd4443f7ddab95",
+   "sha256": "5a48b085576b44751625844a0a706e47988ae20f0d3828bd2c13426ea738e64a",
    "label": "discoloration"
   },
   {
-   "sha256": "aba5c99a703eaf7545a463ffd3a63173f1edc006af6356e3741be19cb057a01d",
+   "sha256": "106b501cb5064e470a52b4d05b495f5795eec9a63d48fa72d041ccf4346abf96",
    "label": "discoloration"
   },
   {
-   "sha256": "5f8dc4fa16825a680be003ee6b5d1e767f1477c92f52b8c34b68b86d12f37cee",
+   "sha256": "c64e6f86ca4a33bbe95bbc3c488ae60558f66c70c1f6930a2dfe909fc424a07a",
    "label": "discoloration"
   },
   {
-   "sha256": "6379b1b4b3aa45f29dd82a451b17174ba383f55045ace03878244803c520cb20",
+   "sha256": "6b22948d276512bc03daede570eedbb5fbefd656e15af9fc6fe3fb09d1d2890d",
    "label": "discoloration"
   },
   {
-   "sha256": "5cc683d36716d0ee191839a72a475badb8d9a5bf47284b1e07c45a5b8ea95e93",
+   "sha256": "78473ec510765eeed78f533d85e368db871d49be82cbf6885ab862bf746f9830",
    "label": "discoloration"
   },
   {
-   "sha256": "ac1dff76a491a1e5d5b3a375c62055a343c9bf26f79148ee2f3d2b189be46884",
+   "sha256": "9f6337bfd72559f904f66bf0610a109832d2071529f2f431aed385f3952df22b",
    "label": "discoloration"
   },
   {
-   "sha256": "489bef23360be18eb3338a849d03a06995e0503616371e81e34c213bcf996729",
+   "sha256": "d4552919ef691dabdbd648b5d96f3abd33a26fa9f0b01ab2b1bef68b2243dce5",
    "label": "discoloration"
   },
   {
-   "sha256": "6cb31aa6b9966dd8b101e55cdf8fedfa207359a0f5048fa58eeb06453872d96e",
+   "sha256": "7947167f6fa751c76205e1470827debbcd46c6a1aadf59c1ec4f59ab949c86c7",
    "label": "discoloration"
   },
   {
-   "sha256": "b071baaf02b5efbfc64642b206fb7253c7d19b6c9083edb44295ca72d35d943e",
+   "sha256": "dd2a42ec0f938a48895242fc0ca1bf464c259d02159c583663c21f8aa82950ea",
    "label": "discoloration"
   },
   {
-   "sha256": "1c151ec9d65a1b9de74158100425e87c5c7597fab193cfd5a709e176fe23b0e6",
+   "sha256": "c97efd6a425708f353c7ce4b68083d08f14cf50c7d44ce4911d6c939accd4e25",
    "label": "discoloration"
   },
   {
-   "sha256": "d0cb89d25d3afa9095721aa59e71e99788843415a4c38ca07b536f18251d3c67",
+   "sha256": "628ebb49c0c3bdbb11d955b92821ae444d4b6069daca333d7c46aec58c87a375",
    "label": "discoloration"
   },
   {
-   "sha256": "fc2b33c140617277429382d1f849a6d10b92817de7c27168ba513471cccb7bc8",
+   "sha256": "3630cca88ebbe4d63038d00a3d442b71de9bb287d26b3a2ed96b1941cdda4c18",
    "label": "discoloration"
   },
   {
-   "sha256": "2b8bd0cb77488266ad0de73d36962ac39fec9eb7c079b956fb0855f74c627c2c",
+   "sha256": "009b08f761a3de97677a9e5d3440267511fc9ece1132ba8acbf8f6e3f71daf85",
    "label": "discoloration"
   },
   {
-   "sha256": "06f4f122ca887e5838dc9fbf2a65c45395e6ae9f28ff8a20de50f0a956abe4a6",
+   "sha256": "084a040c6de3d49851ffcd693fdf3c9fcf2a6483f9b7b31f1c96d570f56023a9",
    "label": "discoloration"
   },
   {
-   "sha256": "73fd257847f009c3b401413f10e047370439b1e2acbaed5cf24f39ebc0ff927d",
+   "sha256": "194dd88dcf44e1ee55bb234f9472b88ac201e6878dca8fc02138fca2f8b548f7",
    "label": "discoloration"
   },
   {
-   "sha256": "12a260efe9b9c840ef05795e209773d08693d2f2312cf49ca025fccc01d94bec",
+   "sha256": "f63031448c8ccc89f4ca60a40b85b89ea7c88f7e0414bcdef36b6f3365754b36",
    "label": "discoloration"
   },
   {
-   "sha256": "d9c402a63bcff026cc39c92148233c823500958ff95c4a9c2ad1cc9be3208dd9",
+   "sha256": "5adfbc0b3745892818ab8cd0aaae93070df4278034cb49fd85e784dd31cd4b38",
    "label": "discoloration"
   },
   {
-   "sha256": "f4d43beed5490c188dbf6b8e7d82fc5349dbb8a8a26d613fd9df5c59fe2e8cf3",
+   "sha256": "19770a2dfa9490ad451ec34210603b1d967b7050617297f1441cbe716d3fadb9",
    "label": "discoloration"
   },
   {
-   "sha256": "d15320d4bb44bc3f7318bce74d4707b0cac793130caf855e9f26ef566c18d244",
+   "sha256": "4b5ff032ccb4dc6a9512f9c07202931ae2bd5a6d28902753a720d9fae155eb63",
    "label": "discoloration"
   },
   {
-   "sha256": "45e5f8ef0b0f380b6fb6094e81897418b14d655e8e6aab242a2944f21bf417f0",
+   "sha256": "f1fb31d59f9f5696392d52c1ab9a7d64c58eb1ae7a66f7add65290481a34e83b",
    "label": "discoloration"
   },
   {
-   "sha256": "38d756193e17475fd3e7eb90a8ec7c7250c138e82e2d0da9c4856ee9301c0d9e",
+   "sha256": "50020720a71ad72b3375f1aa77c5772150990e306d3eb9b2b46ad2f2d904a44b",
    "label": "discoloration"
   },
   {
-   "sha256": "2547eee819080839980ddcaf880aac17e798b92c7d1d2b110222407e822b5367",
+   "sha256": "f59a45daf987ba88bc12421ebdee342b55d9fbd3ffcbd27812df07df481311ad",
    "label": "discoloration"
   },
   {
-   "sha256": "eed78626d15fc60576ac66f599659e4434d169bf021b4209ff3d311caff90f3b",
+   "sha256": "2abf7e5260e158c189ccfd40d1e76ddd12a51d35a00b2da14970459bb3497d4a",
    "label": "discoloration"
   },
   {
-   "sha256": "3db9a7f22e8a7f1ca39deeb15184e04eb8cc075266aa91236019cb983228c1df",
+   "sha256": "c7cd9a12969d7e330d39219fd5ab660ff0a97e1430331e1b135a83d9be06db4d",
    "label": "discoloration"
   },
   {
-   "sha256": "e64794fee53293b61eed174faa4334db12bb0c903bcba52f1afee127f3572fb3",
-   "label": "discoloration"
-  },
-  {
-   "sha256": "93aff2a124ba5b644badc773da97de6b1600ccff3aaeef826b72c2f20ab63496",
+   "sha256": "d6fb0083512fef10c8c3dbe5bf76bc0d2e2ab02190d06b96b8af2880a840f13a",
    "label": "gingivitis"
   },
   {
-   "sha256": "1d2ec9cfcc0249721640d67234dc2867e43967b299fcf98da91e557379a530eb",
+   "sha256": "8c385de120ecd520867a1631e3363c6d1eb1a6596ef752c0e723755a6aaa5f7b",
    "label": "gingivitis"
   },
   {
-   "sha256": "bcbcb9a35fb59c9224e6e8153b8debf190dd8021bcdac780fddca61a5382d5da",
+   "sha256": "a7eaac90e6a4b3c778e158707308518c0d5fc195f3b387902bd1b954617a8ddb",
    "label": "gingivitis"
   },
   {
-   "sha256": "b406e74224f2a854d2bde8b9def3a0e0c50d3f37b3d3f565272f426df0e53e74",
+   "sha256": "e1f6fa1b7d41425077c0a862350c5bd1cf5f47191d0f9c42432b4bc5700bb738",
    "label": "gingivitis"
   },
   {
-   "sha256": "89328942f165280ce2a962f1f579a8bab94264306c4450ea18332a2ef34035d4",
+   "sha256": "cbd67c14504e35573fbd9ce4df0a8626c6132a2ea6f36348e2069adcfd3d0493",
    "label": "gingivitis"
   },
   {
-   "sha256": "819c94f753de91209c5c9f98193d649c3e7ade937494aa10bd063c761721b6eb",
+   "sha256": "d4abe7c8af366fa75fceddb9aa83c94d533747716d3d86e4f20d11e3dad77a13",
    "label": "gingivitis"
   },
   {
-   "sha256": "7aaa27248339bc1bda467c663861a4f2d23cf444f37b1d696eafba576bc7ae0d",
+   "sha256": "54a3259a0e8539df8c6fa7ebb3784d249d3f5f876a12eee8d90fcb5d0fa74785",
    "label": "gingivitis"
   },
   {
-   "sha256": "0937c532df24a2aab24c448fd31766b36b99217d81fd64a6b8deeadea218a4c5",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "bd2479b831889d8355184927f7cd1f4d3537a0b25aa070ed11347d9d0b7e71a4",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "89baa2416929058f17ad8fb1e905e84a203ad04eddefb06ea850d87969333224",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "c4e755806e2d78a72e3ec34b57e8320a4e77465666757a0b95bf94f0ebac9915",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "85d937007272c496e70e3c76e3640002fa64ac37cdcfd311b6aaaf6a5ef33fe4",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "15f4be212aecfa3b440965579749dfc7d0b02b403d0184d3505d84168c05ea2a",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "e9d6ae752857c117f3d97ea1d95f56034611652ca78b6638374411ca0fc218a7",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "70bdacbf79f083f6a3626f3cd2e37fd00f97d081d547aa2c479f194fef696364",
-   "label": "gingivitis"
-  },
-  {
-   "sha256": "7a64b23dc53d38e09459334a80409f08b833da6882290db01dc6d56ce4c3a2c9",
+   "sha256": "75b342464910ec7ab46128bd0b31218418fb8f42c8e2e45b8d4b1ed106d2c318",
    "label": "gingivitis"
   },
   {
@@ -370,175 +394,203 @@
    "label": "gingivitis"
   },
   {
-   "sha256": "464c6070f7ecc3e33894b9269832267f66b266fa13854035382c0822c2126cb0",
+   "sha256": "d0778d8b00accd6d87ee2b51e9087419b8fb5eed746a5bbd7b87148b9440316d",
    "label": "gingivitis"
   },
   {
-   "sha256": "43a3b785cabba442340e8169dc59f076d9941a0fecb2d0d336fdabbb9f393098",
+   "sha256": "aeb4daeef68acca0e6478685646ff38c2d5a8fe96541fb48697943c221a7f59a",
    "label": "gingivitis"
   },
   {
-   "sha256": "39e0b8e26b986c6dfa59c476f791e6b8326dda5a479d15f39327b5100d1f752c",
+   "sha256": "b5ffce32dabd38462e1f86b27dd54911ca59b4e0fb42e7983b7dabe4d05fe2a6",
    "label": "gingivitis"
   },
   {
-   "sha256": "0bf598bfaab24245a8b15e2eb2658ad72d867555ec203f7902bc3b427a4fec24",
+   "sha256": "c2df87f0441aaed93bc16844c75a8501064371fb2050f3cf8355d563358a3e64",
    "label": "gingivitis"
   },
   {
-   "sha256": "c13c832720194177aacd33f9b048c375db28c6d60706bf228e5cdb316d889370",
+   "sha256": "805479040df5d68ad5c2b3a49f2a7153b2163241f110183a9a44098d9869852e",
    "label": "gingivitis"
   },
   {
-   "sha256": "78bb7ae6c600f38056b08ce4d7773e4ea67307a31d44aff7daf4980e63d0cea6",
+   "sha256": "7ee7e2b7d533cf2331fbf39bdb2ae63c206aca04afa24195bf98f93ca1b0ddca",
    "label": "gingivitis"
   },
   {
-   "sha256": "ae63d03c25298d72e005ad8fa0580fa110c16bedf96ac54addf47567d6f4cd35",
+   "sha256": "838170ed037eb04099e3e001939bf9c7a4aa6669df78c690f4f87af68ab29a48",
    "label": "gingivitis"
   },
   {
-   "sha256": "20f39025ad089061a5ec75796052ecb0fe4f8b895eb403bbf030a62e4fbc3ab1",
+   "sha256": "d6242802be942ac6d6e6ee47b6b05dd529420ad36fa4c489679ade7d7020b24f",
    "label": "gingivitis"
   },
   {
-   "sha256": "e10864eea2ec86970fbe0ec120cea9bbc4ddea38fdf661830bd4bf423eff3a4a",
+   "sha256": "952527f680c8675e98d66d74d60ead52dc3a202750e206333f964e6fba1fad4b",
    "label": "gingivitis"
   },
   {
-   "sha256": "a25a66504b9d83a6682df6c0795e55f438b805ff6175ca8b519ed64a0a1272b2",
+   "sha256": "bfe45e03586f4164c01e520c31392ea8ec851b49ab026bd04bdbc4d893fe823b",
    "label": "gingivitis"
   },
   {
-   "sha256": "29e244c56e90a79018ca092ba17fb4904f253152c8ed68ea3d3c9c7f554f6d8c",
+   "sha256": "0cf6ef1d28450208ba6eb2cd5c385a43262940d321c53b7b41bdc6d439deb85e",
    "label": "gingivitis"
   },
   {
-   "sha256": "2f187ebbad781e41838f08d80a46d8f03507f6fe0e2bf40109915b3871dd9abe",
+   "sha256": "c8dab9b6189c8cde8a11b28dd1e6ea9baedc07fd0718b6b2cfbbd2622318cec7",
    "label": "gingivitis"
   },
   {
-   "sha256": "b2ecb9a18b603465367d999687e00a0ef3c2f986ba2af7f77143de4af8b9b3cc",
+   "sha256": "a6e28be7dca41ff65ffc4630387fa9c7b34834c16a5724724d7c2bb9d5c93f43",
    "label": "gingivitis"
   },
   {
-   "sha256": "3f2e8ab8feadf8e06c6335c1748a6f0b0a65b91c49b66d7d85aa8fc441a8036c",
+   "sha256": "6e873b8912eac8071bc1cae9d76b534a201eb2a3eec3618210d8e85ad2d07530",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "367629c98c6ed10b3f7afba1ca68af9d489d2232b29287f3632f277c870594b3",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "51a087a6f3e4aa60eec025976fb1a890c38eeefdcc0d2ed55e29b14a5af55be6",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "29b49f61085a1a9ac392168e6d6e3cde3f25a715efd6eb8d9a80b5a4f8475973",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "12c32094321521b1e406436a7a2ffb6d9815c0248578b68051597d93dd135a31",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "6892c01c3b45586aa8887b707787c37ff68cb5f1164ba27bb088b1d9a2575ca9",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "f4fe8d14ddb85660c2eef57dc597a3265bc1b34b2d3ce26543e301ced05b03c2",
+   "label": "gingivitis"
+  },
+  {
+   "sha256": "8a0647771833b88f8af727f0d476762a1d8c323eea1b392b15ad4e2d49fabf14",
    "label": "ulcer"
   },
   {
-   "sha256": "fa781813f083ee2fb82a88f7e0825191c60538afd08938e506bd2edd32437cc6",
+   "sha256": "f15363f8c30f2b90d341f80d5f65e6a5ac86864845cc42e8b3093932d76a2ea5",
    "label": "ulcer"
   },
   {
-   "sha256": "ad4dd31f64691650ef819eaab83ce719e5789edffa7dbfa0c4973b5e15cb3d76",
+   "sha256": "3716a3e0753f6c704ae654e07cdefdda75ef19cd4d1f9191ffb6e3a12d158be0",
    "label": "ulcer"
   },
   {
-   "sha256": "b8c5ea8e678b9bc1facea8b884564d1b2fdc6fdd42b6ad4cd585a685128406ea",
+   "sha256": "043edad7fedeaefb46fafb4e1cf1db7a0b0bced3f3af201cb9d45401238802c5",
    "label": "ulcer"
   },
   {
-   "sha256": "ca94232be01ff46b44aa2293c6c769515829fc3138afdecfa48874526f5ec09e",
+   "sha256": "b9ac1eced2be1bf74294802942eb6d5d83db367871e8eec7eaa64062fb2fe5f7",
    "label": "ulcer"
   },
   {
-   "sha256": "8f65d4c013db98b9ca1451e1cc75d2208aae6fbde744ac5ee718dca359370abe",
+   "sha256": "2fdc5e6a4f8466204dae64fb6ca1344326e60f7951b9139294548339d765645f",
    "label": "ulcer"
   },
   {
-   "sha256": "361b19ff15294b9f889ed8cf8890a273ec3ee4944f12ba4cc9f719554e9c1bac",
+   "sha256": "d8ae244489a4e44e0eca0ab92737f54c87a8f62bf94d971c61e183edce3556ca",
    "label": "ulcer"
   },
   {
-   "sha256": "7ba8e86c04b5eb11c2a4bdab3d289ecf7b6d9d4e1b2daade2842fba2ab0f7d4f",
+   "sha256": "962ea76494dacc88d7d6153bc73c93b9f9443fa021c75e026838a5e7b3b1b68b",
    "label": "ulcer"
   },
   {
-   "sha256": "9c926b2111e8d5ae19fc60758f017701622a915d750a7aa6d3a3c7fb1cf9f770",
+   "sha256": "594d88ff3782242a49688ea9f97fa3c4c0b6dc6ce1be99407704f9ef72f2f867",
    "label": "ulcer"
   },
   {
-   "sha256": "1f4aaced822bb093a4c4e24d65599efad371144df53088c805d372b009e6a991",
+   "sha256": "bb23761a96abf34b414b27ba95e66fe52a406628e35a39533b23bb9d2a97f354",
    "label": "ulcer"
   },
   {
-   "sha256": "9666097b01b63e191ebfd4247f886c8e33f0465b8d2968db6c68822c586384dc",
+   "sha256": "8b8ce033fa6ecc3c552ac3636889fb33820860502b3a83a518e9b68bf2dc1aef",
    "label": "ulcer"
   },
   {
-   "sha256": "d01352899081a4169b9a55f98bedb620ff2d4bb0660928f1f4e29d4de0951ed3",
+   "sha256": "7a2340dc9a9437e21080aacd733911c90f02197ef5e2e0d5efeee446275f955b",
    "label": "ulcer"
   },
   {
-   "sha256": "d998852122b0866a9a988ab220d57303b36fee1df16c49023d49b063276e7ea7",
+   "sha256": "135499c2c53198b788252ed78941fa68ad69d8f1a1da27000da84d2a15e055f2",
    "label": "ulcer"
   },
   {
-   "sha256": "498432bbf71bb5033a851105332fa63669f6cbe290ca58eadd1317cfe32c5135",
+   "sha256": "68e572c3dbf25a8a13fbc72d93a165d943290611d8af1b5e8a4eb57ec8f65c33",
    "label": "ulcer"
   },
   {
-   "sha256": "30d140f0234b5acadd49b696188fc75ef0a28afca5e15aac160af415c3a1390c",
+   "sha256": "0572c9704b1bb6b05e21da585a74fa77b59bd611a3a108291fcae4b2afe17207",
    "label": "ulcer"
   },
   {
-   "sha256": "65a0da5b6223b4c6b2e84f4f24043664db2f7c8ecd69f048b858ad7d5d954912",
+   "sha256": "c24ba788f6f5665d7fa0b15e4dedea121c06aa67d5044741cbfa2dc49bb5775a",
    "label": "ulcer"
   },
   {
-   "sha256": "bc79cf236a988070bed59a31b6251451d40a2ebeaf869673be95f082c23bd869",
+   "sha256": "d9f1a1df472313073907e2a1567c7e721d23d472fb1b796e972220392133854c",
    "label": "ulcer"
   },
   {
-   "sha256": "52b35e9ef8347f973ffc48790bae9260cb6b6783bc383c3b09feb8fbf25f2074",
+   "sha256": "66123fcdfd622e757f00d5287b4a73328badd828f2c6a525d399312176ff2114",
    "label": "ulcer"
   },
   {
-   "sha256": "76381daa36c895651703c4de15b14e4ef6fdf4ee3d950b7a6cc6cea1f10cb98d",
+   "sha256": "482954b7a1949f8b519389c4db414508395caecd860c2dd6e5a30dfb0415ca82",
    "label": "ulcer"
   },
   {
-   "sha256": "a50810988dfd09b31ace2edec8e371c8de869b0cdb387c2fcb45fd5368991633",
+   "sha256": "2a0141c3d944bfef51b810e0df95d385dac3cff9d0502db2d8bffd9c05c42779",
    "label": "ulcer"
   },
   {
-   "sha256": "8e45cc2ca30ceca12b811aa6b3e19006366138db07a4e5fe455e8d1c1f43c1d3",
+   "sha256": "f0557c2b32d1a89a84a88c717714123fa10ec0c0f84609b65bbedca569d597cc",
    "label": "ulcer"
   },
   {
-   "sha256": "7fedfeef5868aed66ada9d7d50eac07095fa6b4fd6b1d672e3612fd492eaf9aa",
+   "sha256": "5764f085336dfcbc2d81d467694e557f881382580f81d319d16b7aedce9962e1",
    "label": "ulcer"
   },
   {
-   "sha256": "77a957d328d1e4dc8c2c270cca7c35d3477c2100504f2bec6d56f71a05d0c03f",
+   "sha256": "989979a5503de1654a4ee9de4a947ee1e83d24f9c91188c9c87a1fd7cbbf5850",
    "label": "ulcer"
   },
   {
-   "sha256": "e792ef0322d275428e26f5d0ca7172135ee18fbbd5e98cff273a4733e56e0b09",
+   "sha256": "99096dd2c72989698546708fe3451ea218c02300160d8ca74fd479bc0ebaa43a",
    "label": "ulcer"
   },
   {
-   "sha256": "896086abe9ed73485b1202deba801a13c08db5374e0b3db76fa74c1a7098c0fd",
+   "sha256": "e1d48a52037396f9b398fd1f9d934695a874e52b1a15ee9fc86ea11e0297bde9",
    "label": "ulcer"
   },
   {
-   "sha256": "d941d98c6f7e50ea0398cf018bb749dcbc58ba757195f00589aab9ed65174c05",
+   "sha256": "4a3d3815ccad49f799264169b50595939d3380ab5054ee889ffb5bd4e84ebb4b",
    "label": "ulcer"
   },
   {
-   "sha256": "6697b2ae92be70e6f647ee04c5bc28e2f054f925060754ea0cfd4e5a21d47c7e",
+   "sha256": "c41baf167d8328cf435b25755cc1fe26277a9640c22fe0da099adc2ef51cd020",
    "label": "ulcer"
   },
   {
-   "sha256": "69369e7d89961d97c26bd8818f4c9400bf53c06ef6f0f269bb8e016ff05e1639",
+   "sha256": "95c2e92ac2649639be7a6d12091420102c7dc20ca0d4a071e4cdd1f03e196258",
    "label": "ulcer"
   },
   {
-   "sha256": "f071050a5a6c2b66fb58d9d75f7df7d83c5df0cb4ae1daaee68cb73cab87e9a9",
+   "sha256": "a430ea83b1686d7570fe7376a7d669d6bef79eb423770d299f6d8502cfdaa03d",
    "label": "ulcer"
   },
   {
-   "sha256": "736924a0467bc346150b900a7a4e1e822f11438be2bdd619202f5faebf4ff40f",
+   "sha256": "212f7b173c1638b484c3b42ba9fcf1bf5fa4fe69e9445a49c5a52040cd58acdc",
    "label": "ulcer"
   }
  ]

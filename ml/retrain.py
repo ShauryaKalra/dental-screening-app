@@ -1,9 +1,11 @@
-"""Retrain: fine-tune from the champion on the original dataset plus approved new photos, and produce a CHALLENGER.
+"""Retrain: fine-tune from the champion (or train from ImageNet weights) on the original dataset plus approved new photos,
+and produce a CHALLENGER.
 
 It never promotes anything. It can add classes (for example healthy): the label list is stored in the checkpoint and the
 classifier head is remapped so every class the champion already knew keeps its learned weights. Runs are seeded, and each
 one records the id of every kept photo it used (in the checkpoint and in run.json), so a later deletion can be traced."""
 import json
+import os
 import random
 import time
 from datetime import UTC, datetime
@@ -19,11 +21,21 @@ from torchvision.transforms import v2
 from backend.app.config import Settings
 from backend.app.db import Consent, Contribution, Manifest, ModelVersion, utcnow
 from backend.app.storage import Storage
-from ml.data import HASH_T, group_ids, load_files, prepare_bytes, scan_dataset
+from ml.data import (
+    GROUP_T,
+    LEAK_T,
+    clean_group_ids,
+    group_split,
+    leak_mask,
+    load_files,
+    prepare_bytes,
+    scan_dataset,
+)
 from ml.labels import merged_classes, trainable_labels
 from ml.model import MobileNetClassifier
 from ml.preprocess import MEAN, STD
 
+VERBOSE = bool(os.environ.get("RETRAIN_VERBOSE"))        # print one line per epoch (the CLI turns this on)
 AUG = v2.Compose([v2.RandomHorizontalFlip(), v2.RandomRotation(15), v2.ColorJitter(0.3, 0.3, 0.2, 0.02)])      # as in the notebook
 
 
@@ -73,30 +85,38 @@ def expand_head(state: dict, old_classes: list[str], new_classes: list[str]) -> 
     return model
 
 
-def load_original(data_root: Path, img: int, hash_t: int, seed: int, with_paths: bool = False):
-    """The original dataset, cleaned like the notebook (near-duplicate groups, one image per group, conflicts dropped) and
-    split the same way. Returns pixel arrays and labels for train, val and test (plus the file paths of each split under "paths"
-    when asked, which is how a held-out sample can be drawn without ever touching training data)."""
+def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False, group_t: int = GROUP_T, leak_t: int = LEAK_T):
+    """The original dataset with the corrected cleaning protocol. Returns pixels and labels for train, val and test, plus "stats".
+
+    1. Copies of the same picture are grouped tightly (group_t bits), so look-alike photos are never chained into one blob.
+    2. A group whose members carry different labels (one picture filed under two classes) is dropped: it is ambiguous.
+    3. Every other image is kept, all copies of a group together (the notebook kept one image per group and discarded the rest).
+    4. Whole groups are split into train, validation and test, keeping each class's share.
+    5. Anything in train or validation within leak_t bits of a held-out image is removed from training, so no look-alike of a
+       held-out image is ever trained on. This replaces merging with a loose threshold, which is what swallowed 17% of the data.
+    With with_paths, also returns the file path of every image per split (how a held-out sample is drawn without touching training)."""
     rows = scan_dataset(data_root)
     ok, arr, H = load_files([p for p, _ in rows], img)
-    labels = np.array([rows[i][1] for i in ok])
-    gid = group_ids(H, hash_t)
-    conflict = {g for g in set(gid) if len(set(labels[gid == g])) > 1}
-    seen, keep = set(), []
-    for i, g in enumerate(gid):
-        if g in conflict or g in seen:
-            continue
-        seen.add(g)
-        keep.append(i)
-    arr, labels = arr[keep], labels[keep]
-    kept_paths = [rows[ok[i]][0] for i in keep]
-    pos = np.arange(len(keep))
-    tv_i, te_i = stratified_split(labels, 0.15, seed)
-    tr_i, va_i = stratified_split(labels[tv_i], 0.15 / 0.85, seed)
-    te, tr, va = pos[te_i], pos[tv_i][tr_i], pos[tv_i][va_i]
+    labels = np.array([str(rows[i][1]) for i in ok])
+    gid, conflict = clean_group_ids(H, labels, group_t)
+    keep = np.where(~conflict)[0]
+    sp = group_split(labels[keep], gid[keep], 0.15, 0.15, seed)
+    tr, va, te = (keep[sp[k]] for k in ("train", "val", "test"))
+    va_leak = leak_mask(H, va, te, leak_t)
+    va = va[~va_leak]
+    tr_leak = leak_mask(H, tr, np.concatenate([va, te]), leak_t)
+    tr = tr[~tr_leak]
+    stats = {"raw_images": len(labels), "dropped_as_label_conflict": int(conflict.sum()), "kept_images": len(keep),
+             "dropped_as_look_alikes_of_held_out": {"train": int(tr_leak.sum()), "val": int(va_leak.sum())},
+             "distinct_groups_per_class": {str(c): len(np.unique(gid[keep][labels[keep] == c])) for c in sorted(set(labels))},
+             "images_per_split": {k: {str(c): int((labels[v] == c).sum()) for c in sorted(set(labels))} for k, v in (("train", tr), ("val", va), ("test", te))}}
     out = {k: (arr[v], labels[v]) for k, v in (("train", tr), ("val", va), ("test", te))}
+    out["stats"] = stats
     if with_paths:
-        out["paths"] = {k: [kept_paths[i] for i in v] for k, v in (("train", tr), ("val", va), ("test", te))}
+        out["paths"] = {k: [rows[ok[i]][0] for i in v] for k, v in (("train", tr), ("val", va), ("test", te))}
+        out["indices"] = {"train": tr, "val": va, "test": te, "ok": np.array(ok)}
+        out["hashes"], out["all_labels"] = H, labels          # positions line up with the indices above (used by scripts/compare_champion.py)
+    del arr
     return out
 
 
@@ -147,20 +167,107 @@ def _epoch(model, loader, criterion, dev, opt=None) -> tuple[float, float]:
     return total / max(len(y), 1), macro_f1(y, p)
 
 
-def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, data_root: Path, base_ckpt: Path, base_version: str,
-            epochs: int = 8, lr: float = 1e-4, batch: int = 32, patience: int = 4, seed: int = 42, dev: torch.device | None = None) -> str:
-    """Trains one challenger and registers it. Returns its version id."""
+@torch.no_grad()
+def predict_logits(model, x: np.ndarray, dev: torch.device, batch: int = 64) -> np.ndarray:
+    model.eval().to(dev)
+    out = []
+    for i in range(0, len(x), batch):
+        xb = (torch.from_numpy(x[i:i + batch]).permute(0, 3, 1, 2).float() / 255 - MEAN[0]) / STD[0]
+        out.append(model(xb.to(dev)).cpu())
+    return torch.cat(out).numpy() if out else np.empty((0, 0))
+
+
+def _softmax(z: np.ndarray) -> np.ndarray:
+    e = np.exp(z - z.max(1, keepdims=True))
+    return e / e.sum(1, keepdims=True)
+
+
+def fit_temperature(logits: np.ndarray, y: np.ndarray) -> float:
+    """The temperature that minimises the validation log-loss. Dividing logits by it (T above 1) softens over-confident
+    answers without changing which class wins. 1.0 when there is nothing to fit."""
+    if len(y) < 10:
+        return 1.0
+    best, best_nll = 1.0, float("inf")
+    for t in np.arange(0.5, 8.01, 0.05):
+        nll = -float(np.log(np.clip(_softmax(logits / t)[np.arange(len(y)), y], 1e-12, 1)).mean())
+        if nll < best_nll:
+            best, best_nll = float(round(t, 2)), nll
+    return best
+
+
+def calibration(logits: np.ndarray, y: np.ndarray, t: float = 1.0) -> dict:
+    """Log-loss, expected calibration error (10 bins) and how confident the model is when it is right and when it is wrong."""
+    if len(y) == 0:
+        return {}
+    p = _softmax(logits / t)
+    conf, hit = p.max(1), p.argmax(1) == y
+    ece = 0.0
+    for lo in np.linspace(0, 0.9, 10):
+        m = (conf > lo) & (conf <= lo + 0.1 + (1e-9 if lo > 0.85 else 0))
+        if m.any():
+            ece += m.mean() * abs(conf[m].mean() - hit[m].mean())
+    return {"nll": round(-float(np.log(np.clip(p[np.arange(len(y)), y], 1e-12, 1)).mean()), 4), "ece": round(float(ece), 4),
+            "mean_confidence_when_right": round(float(conf[hit].mean()), 4) if hit.any() else None,
+            "mean_confidence_when_wrong": round(float(conf[~hit].mean()), 4) if (~hit).any() else None}
+
+
+def evaluation_report(logits: np.ndarray, y: np.ndarray, classes: list[str], t: float = 1.0) -> dict:
+    """Per-class precision, recall and F1, macro-F1, accuracy, confusion matrix and calibration."""
+    pred = logits.argmax(1) if len(y) else np.array([], dtype=int)
+    per = {}
+    for i, c in enumerate(classes):
+        tp, fp, fn = int(((pred == i) & (y == i)).sum()), int(((pred == i) & (y != i)).sum()), int(((pred != i) & (y == i)).sum())
+        per[c] = {"support": tp + fn, "precision": round(tp / (tp + fp), 4) if tp + fp else None,
+                  "recall": round(tp / (tp + fn), 4) if tp + fn else None, "f1": round(2 * tp / (2 * tp + fp + fn), 4) if tp + fp + fn else None}
+    cm = np.zeros((len(classes), len(classes)), dtype=int)
+    for a, b in zip(y, pred, strict=True):
+        cm[a, b] += 1
+    return {"n": len(y), "macro_f1": round(macro_f1(y, pred), 4), "accuracy": round(float((pred == y).mean()), 4) if len(y) else None,
+            "per_class": per, "confusion": cm.tolist(), "calibration": calibration(logits, y, t)}
+
+
+def _fit(model, train_dl, val_dl, criterion, dev, params, epochs: int, lr: float, patience: int, stage: str):
+    """Trains with early stopping on validation macro-F1 and returns the best weights, the best score and the epoch history."""
+    opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
+    best_f1, best, bad, history = -1.0, None, 0, []
+    for ep in range(1, epochs + 1):
+        tl, _ = _epoch(model, train_dl, criterion, dev, opt)
+        vl, vf = _epoch(model, val_dl, criterion, dev)
+        history.append({"stage": stage, "epoch": ep, "train_loss": round(tl, 4), "val_loss": round(vl, 4), "val_macro_f1": round(vf, 4)})
+        if VERBOSE:
+            print(f"{stage} epoch {ep:02d}/{epochs} train loss {tl:.3f} | val loss {vl:.3f} macro-F1 {vf:.3f}", flush=True)
+        if vf > best_f1:
+            best_f1, bad, best = vf, 0, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+    return best, best_f1, history
+
+
+def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, data_root: Path, base_ckpt: Path | None, base_version: str,
+            epochs: int = 8, lr: float = 1e-4, batch: int = 32, patience: int = 4, seed: int = 42, dev: torch.device | None = None,
+            *, init: str = "champion", head_epochs: int = 0, head_lr: float = 1e-3, pretrained: bool = True, img_size: int = 224) -> str:
+    """Trains one challenger and registers it. Returns its version id.
+
+    init="champion": fine-tune from base_ckpt (the default). init="imagenet": start from ImageNet weights with a fresh head and
+    train in the notebook's two stages (head_epochs with the backbone frozen at head_lr, then everything at lr), which needs no
+    champion and so gives an evaluation that is not coloured by the champion's training history."""
     from ml.registry import register_challenger, version_dir
 
     seed_everything(seed)
     dev = dev or device()
-    ck = torch.load(base_ckpt, map_location="cpu")
-    old_classes, img = list(ck["classes"]), int(ck["img_size"])
-    orig = load_original(Path(data_root), img, manifest["config"]["hash_t"] if manifest else HASH_T, seed)
-    new, used_ids = load_manifest_images(session, storage, manifest, img) if manifest else ({"train": ([], []), "val": ([], [])}, {"train": [], "val": []})
-    labels_used = {str(x) for x in (*orig["train"][1], *new["train"][1], *new["val"][1])}      # plain str: numpy strings do not survive a safe torch.load
+    if init == "champion":
+        ck = torch.load(base_ckpt, map_location="cpu")
+        old_classes, img = list(ck["classes"]), int(ck["img_size"])
+    else:
+        ck, old_classes, img = None, [], img_size
+    orig = load_original(Path(data_root), img, seed)
+    empty = (np.empty((0, img, img, 3), np.uint8), np.array([], dtype=str))
+    new, used_ids = load_manifest_images(session, storage, manifest, img) if manifest else ({"train": empty, "val": empty}, {"train": [], "val": []})
+    labels_used = {str(x) for x in (*orig["train"][1], *orig["val"][1], *orig["test"][1], *new["train"][1], *new["val"][1])}   # plain str: numpy strings do not survive a safe torch.load
     classes = merged_classes(old_classes, labels_used)
-    if not {str(x) for x in orig["train"][1]} <= set(old_classes):
+    if init == "champion" and not {str(x) for x in orig["train"][1]} <= set(old_classes):
         raise ValueError("the original dataset has a label the champion does not know")
     cls = {c: i for i, c in enumerate(classes)}
     enc = lambda y: np.array([cls[v] for v in y], dtype=np.int64)
@@ -169,35 +276,39 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
     xva = np.concatenate([orig["val"][0], new["val"][0]])
     yva = enc(np.concatenate([orig["val"][1], new["val"][1]]))
 
-    model = expand_head(ck["state_dict"], old_classes, classes).to(dev)
+    model = (expand_head(ck["state_dict"], old_classes, classes) if init == "champion" else MobileNetClassifier(len(classes), pretrained=pretrained)).to(dev)
     counts = np.bincount(ytr, minlength=len(classes))
     weights = np.where(counts > 0, len(ytr) / (len(classes) * np.maximum(counts, 1)), 1.0)          # inverse frequency, as in the notebook
     criterion = nn.CrossEntropyLoss(weight=torch.tensor(weights, dtype=torch.float32).to(dev))
     g = torch.Generator().manual_seed(seed)
     train_dl = DataLoader(Pixels(xtr, ytr, True), batch_size=batch, shuffle=True, generator=g)
     val_dl = DataLoader(Pixels(xva, yva, False), batch_size=batch)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
 
-    best_f1, best, bad, history, t0 = -1.0, None, 0, [], time.time()
-    for ep in range(1, epochs + 1):
-        tl, _ = _epoch(model, train_dl, criterion, dev, opt)
-        vl, vf = _epoch(model, val_dl, criterion, dev)
-        history.append({"epoch": ep, "train_loss": round(tl, 4), "val_loss": round(vl, 4), "val_macro_f1": round(vf, 4)})
-        if vf > best_f1:
-            best_f1, bad, best = vf, 0, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-        else:
-            bad += 1
-            if bad >= patience:
-                break
+    t0, history, best, best_f1 = time.time(), [], None, -1.0
+    if head_epochs > 0:                                                       # stage one: only the new head learns
+        model.freeze_backbone(True)
+        best, best_f1, h = _fit(model, train_dl, val_dl, criterion, dev, [p for p in model.parameters() if p.requires_grad], head_epochs, head_lr, patience, "head")
+        history += h
+        model.load_state_dict(best)
+        model.freeze_backbone(False)
+    best2, best_f1_2, h = _fit(model, train_dl, val_dl, criterion, dev, list(model.parameters()), epochs, lr, patience, "all")
+    history += h
+    best, best_f1 = (best2, best_f1_2) if best2 is not None else (best, best_f1)
     model.load_state_dict(best)
 
-    test_f1 = None
+    # calibration: fit one temperature on the validation set, then report on the untouched test set
+    val_logits = predict_logits(model, xva, dev)
+    temperature = fit_temperature(val_logits, yva)
+    test_report = None
     if len(orig["test"][1]):
-        _, test_f1 = _epoch(model, DataLoader(Pixels(orig["test"][0], enc(orig["test"][1]), False), batch_size=batch), criterion, dev)
+        test_logits = predict_logits(model, orig["test"][0], dev)
+        ytest = enc(orig["test"][1])
+        test_report = {**evaluation_report(test_logits, ytest, classes, temperature), "calibration_before": calibration(test_logits, ytest, 1.0)}
 
     stamp = datetime.now(UTC).strftime("%Y%m%d")
     mid = manifest["id"] if manifest else "none"
-    vid = f"{Path(base_ckpt).parent.name if Path(base_ckpt).name == 'model.pt' else Path(base_ckpt).stem}-r{stamp}-{mid[:6]}"
+    stem = "mobilenetv2-imagenet" if init == "imagenet" else (Path(base_ckpt).parent.name if Path(base_ckpt).name == "model.pt" else Path(base_ckpt).stem)
+    vid = f"{stem}-r{stamp}-{mid[:6]}"
     n = 1
     while version_dir(cfg, vid).exists() or session.get(ModelVersion, vid):
         n += 1
@@ -205,14 +316,16 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
     out = version_dir(cfg, vid)
     out.mkdir(parents=True, exist_ok=True)
     ids = used_ids
-    meta = {"version": vid, "base_version": base_version, "manifest_id": mid, "seed": seed, "epochs_run": len(history), "lr": lr,
-            "classes": classes, "added_classes": sorted(set(classes) - set(old_classes)), "created_at": utcnow().isoformat(),
-            "kept_photo_ids": ids, "original_counts": {k: len(v[1]) for k, v in orig.items()}, "kept_photo_counts": {k: len(v) for k, v in ids.items()},
-            "best_val_macro_f1": round(best_f1, 4), "original_test_macro_f1": None if test_f1 is None else round(test_f1, 4),
-            "history": history, "seconds": round(time.time() - t0)}
-    torch.save({"state_dict": best, "classes": classes, "img_size": img, "meta": meta}, out / "model.pt")
-    (out / "run.json").write_text(json.dumps(meta, indent=1))
-    register_challenger(session, vid, out / "model.pt", classes, mid if manifest else None, base_version, notes=f"added classes: {meta['added_classes'] or 'none'}")
+    meta = {"version": vid, "base_version": base_version, "init": init, "manifest_id": mid, "seed": seed, "epochs_run": len(history), "lr": lr,
+            "head_epochs": head_epochs, "classes": classes, "added_classes": sorted(set(classes) - set(old_classes)) if init == "champion" else [],
+            "created_at": utcnow().isoformat(), "kept_photo_ids": ids, "original_counts": {k: len(orig[k][1]) for k in ("train", "val", "test")},
+            "data_protocol": orig["stats"], "kept_photo_counts": {k: len(v) for k, v in ids.items()}, "temperature": temperature,
+            "best_val_macro_f1": round(best_f1, 4), "original_test_macro_f1": None if test_report is None else test_report["macro_f1"],
+            "test_report": test_report, "history": history, "seconds": round(time.time() - t0)}
+    torch.save({"state_dict": best, "classes": classes, "img_size": img, "temperature": temperature, "meta": meta}, out / "model.pt")
+    (out / "run.json").write_text(json.dumps(meta, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+    register_challenger(session, vid, out / "model.pt", classes, mid if manifest else None, base_version,
+                        notes=f"init={init}; added classes: {meta['added_classes'] or 'none'}; temperature {temperature}")
     return vid
 
 
@@ -251,6 +364,8 @@ if __name__ == "__main__":
     ap.add_argument("--data-root", type=Path, required=True, help="the original oral-diseases dataset folder")
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--from-imagenet", action="store_true", help="train from ImageNet weights in two stages instead of fine-tuning the champion")
+    ap.add_argument("--head-epochs", type=int, default=0, help="stage one with the backbone frozen (the notebook used 5)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--if-due", action="store_true", help="exit quietly unless enough new photos or a month has passed")
     ap.add_argument("--no-gate", action="store_true", help="skip scoring the challenger on the golden set")
@@ -267,7 +382,10 @@ if __name__ == "__main__":
         if a.if_due and not due["due"]:
             raise SystemExit(0)
         man = build_manifest.build_manifest(s, store, trainable, seed=a.seed)
-        vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed)
+        if a.from_imagenet:
+            vid = retrain(s, store, cfg, man, a.data_root, None, "imagenet", a.epochs, a.lr, patience=6, seed=a.seed, init="imagenet", head_epochs=a.head_epochs)
+        else:
+            vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed)
         print(f"challenger {vid} trained on manifest {man['id']} ({len(man['items'])} kept photos)")
         if not a.no_gate:
             d = gate.run_gate(s, vid, Path(champ.artifact_path), champ.id, max_recall_drop=cfg.gate_max_recall_drop)

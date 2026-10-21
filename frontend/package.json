@@ -12,7 +12,7 @@
     "e2e": "playwright test --grep-invert \"@shots|@csp|@demo\"",
     "shots": "REAL_API=1 playwright test --grep @shots --workers=1",
     "e2e:csp": "npm run build && CSP_E2E=1 playwright test --grep @csp --workers=1",
-    "demo": "DEMO=1 playwright test --grep @demo --workers=1"
+    "demo": "DEMO=1 playwright test --grep @demo --workers=1 --output=../docs/screenshots/demo/video"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",

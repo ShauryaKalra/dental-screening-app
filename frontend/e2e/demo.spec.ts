@@ -126,10 +126,15 @@ test("@demo walk through the whole product", async ({ page }, info) => {
   await expect(staff.getByAltText("A kept photo to label")).toBeVisible();
   say("reviewer: signed in, photo and the model's guess shown, no label preselected");
   await shot(staff, p, "reviewer-queue");
-  await staff.getByRole("radio", { name: "Tartar buildup" }).check();
-  await staff.getByLabel("Note (optional)").fill("demo label");
-  await staff.getByRole("button", { name: "Save and next" }).click();
-  await expect(staff.getByText("Nothing to review right now.")).toBeVisible();
+  // The queue is oldest first. If an earlier, interrupted demo left photos in this scratch database, label those too.
+  const empty = staff.getByText("Nothing to review right now.");
+  for (let i = 0; i < 10 && (await empty.count()) === 0; i++) {
+    await staff.getByRole("radio", { name: "Tartar buildup" }).check();
+    await staff.getByLabel("Note (optional)").fill("demo label");
+    await staff.getByRole("button", { name: "Save and next" }).click();
+    await staff.waitForTimeout(700);
+  }
+  await expect(empty).toBeVisible();
   say(`reviewer: label saved. Overview reads "${(await staff.getByText(/pending \d+ \/ agreed/).textContent())?.trim()}"`);
   await shot(staff, p, "reviewer-done");
   await staff.close();

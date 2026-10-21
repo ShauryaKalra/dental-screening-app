@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-HASH_T = 6                       # near-duplicate threshold, bits out of 64 (same as the notebook)
+HASH_T = 6                       # the notebook's near-duplicate threshold, bits out of 64. Fine for "is this close to that", too loose to chain.
+GROUP_T = 2                      # two images are the SAME picture (a re-saved or augmented copy) at this distance or less
+LEAK_T = 6                       # nothing in train or validation may be this close to anything in a held-out set
 CLASS_KEYWORDS = {"calculus": "calculus", "caries": "caries", "gingivitis": "gingivitis", "ulcer": "ulcer", "discolor": "discoloration"}
 SKIP_KEYWORDS = ("yolo", "hypodontia")
 EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -112,3 +114,50 @@ def load_files(paths: list[str], img_size: int, workers: int = 8) -> tuple[list[
     if not ok:
         return [], np.empty((0, img_size, img_size, 3), np.uint8), np.empty((0, 8), np.uint64)
     return ok, np.stack([loaded[i][0] for i in ok]), np.stack([loaded[i][1] for i in ok])
+
+
+def clean_group_ids(H: np.ndarray, labels: np.ndarray, group_t: int = GROUP_T) -> tuple[np.ndarray, np.ndarray]:
+    """Groups copies of the same picture and flags groups whose members carry different labels (the same picture filed under two
+    classes: genuinely ambiguous, so it is dropped). Returns (group id per image, True where the image is in a conflicting group).
+
+    Why group_t is small: grouping is single-link, so a loose threshold chains look-alike photos into one blob. At 6 bits the course
+    notebook's grouping produced a single 2,354-image group spanning all five classes, which was then thrown away as a "conflict",
+    taking most calculus and gingivitis photos with it. Leakage is handled separately and without merging, see leak_mask."""
+    gid = group_ids(H, group_t)
+    conflict = np.zeros(len(gid), dtype=bool)
+    for g in np.unique(gid):
+        members = gid == g
+        if len(set(labels[members])) > 1:
+            conflict |= members
+    return gid, conflict
+
+
+def group_split(labels: np.ndarray, gid: np.ndarray, val_frac: float, test_frac: float, seed: int) -> dict[str, np.ndarray]:
+    """Splits whole groups, never part of one, keeping each class's share (by images). Returns index arrays for train, val, test."""
+    rng = np.random.RandomState(seed)
+    out: dict[str, list[int]] = {"train": [], "val": [], "test": []}
+    for c in sorted(set(labels)):
+        groups = np.unique(gid[labels == c])
+        groups = groups[rng.permutation(len(groups))]
+        size = {g: int(((gid == g) & (labels == c)).sum()) for g in groups}
+        total = sum(size.values())
+        want = {"test": test_frac * total, "val": val_frac * total}
+        got = {"test": 0, "val": 0}
+        for i, g in enumerate(groups):
+            members = np.where((gid == g) & (labels == c))[0].tolist()
+            left = len(groups) - i
+            if left > 2 and got["test"] < want["test"]:
+                out["test"] += members; got["test"] += size[g]
+            elif left > 1 and got["val"] < want["val"]:
+                out["val"] += members; got["val"] += size[g]
+            else:
+                out["train"] += members
+    return {k: np.array(sorted(v), dtype=int) for k, v in out.items()}
+
+
+def leak_mask(H: np.ndarray, candidates: np.ndarray, held_out: np.ndarray, leak_t: int = LEAK_T) -> np.ndarray:
+    """True for each candidate image that has a look-alike (within leak_t bits, any flip or rotation) among the held-out images.
+    Those are removed from training instead of being merged into a group, so held-out data stays clean without chaining."""
+    if len(candidates) == 0 or len(held_out) == 0:
+        return np.zeros(len(candidates), dtype=bool)
+    return (min_hamming(H[candidates], H[held_out, 0]) <= leak_t).any(axis=1)

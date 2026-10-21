@@ -53,6 +53,7 @@ These are the reasons the learning loop exists, and they are real:
 
 - **It cannot say your teeth are healthy.** The model has no healthy class, so it always picks one of five conditions.
 - **A non-tooth photo can still get a confident-looking finding.** There is no "this is not teeth" rejection in the current model. The image-quality gate catches blur, darkness, glare and size, not content. In a small check (7 non-tooth images: two charts, a gradient, a flat colour, blurred noise, a checkerboard and a small image), 5 were stopped by the quality gate, but a pie chart got "ulcer, 0.64" and a checkerboard got "discoloration, 0.95". **Remaining risk:** anyone can get a condition claim from a photo that is not teeth until a model with `healthy` and `not_a_teeth_photo` classes is trained and promoted. The code and screens for both classes exist and are tested; the model is not trained on them yet because there are no reviewed photos of either.
+- **Calculus is the weakest class.** A real calculus photo was shown as "tooth decay, 100%". Cause: the course notebook's duplicate grouping discarded most calculus and gingivitis photos, leaving 91 distinct calculus pictures, and the dataset files many of the same pictures under both calculus and gingivitis. A better-trained challenger exists (not yet promoted); see [docs/model-comparison.md](docs/model-comparison.md) for the numbers and caveats.
 - **Trained on web and hospital photos, not phone photos**, so it may do worse on a phone.
 - **Surface only.** It cannot see between teeth, bone loss or roots.
 - **No patient-level split** in the original training data, so the course notebook's scores are optimistic.
@@ -66,6 +67,7 @@ Only the owner can supply these; each is tracked in [docs/PLACEHOLDERS.md](docs/
 - Contact and grievance emails, retention period (24 months is a placeholder), hosting region, domain, who the reviewers are, a dentist to review the advice and the labels, an optional Google key, a Hindi translation.
 - **Legal review.** Every policy file is marked `DRAFT, needs legal review`. The DPDP Act points listed there come from secondary sources and are unverified.
 - **A real golden set.** `ml/golden/` is empty. Until it holds dentist-labelled phone photos, the gate has no real yardstick. `ml/golden-dev/` is a dev set sampled from the dataset (not dentist-labelled, not phone photos, possible overlap with the original training data), kept apart so it can never mix into the real one. Use it with `GOLDEN_DIR=ml/golden-dev`.
+- **A decision on the calculus challenger.** `mobilenetv2-imagenet-r20261021-4d5038` is registered, gated (`recommend`, on the dev set) and waiting; promoting it is yours: `python -m ml.registry promote <version> --override-gate "reason"`, undo with `python -m ml.registry rollback`.
 - The care advice (`backend/app/content/advice.json`) and the locale wording are DRAFT until a dentist reviews them.
 
 ## Tests

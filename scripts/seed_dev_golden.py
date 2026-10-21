@@ -19,7 +19,6 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ml import golden
-from ml.data import HASH_T
 from ml.model import load_checkpoint
 from ml.retrain import load_original
 
@@ -38,7 +37,7 @@ def main() -> None:
     a = ap.parse_args()
 
     classes, img = load_checkpoint(a.checkpoint)[1], load_checkpoint(a.checkpoint)[2]
-    data = load_original(a.data_root, img, HASH_T, a.seed, with_paths=True)
+    data = load_original(a.data_root, img, a.seed, with_paths=True)
     labels, paths = data["test"][1], data["paths"]["test"]
     rng = np.random.RandomState(a.seed)
     chosen = []
