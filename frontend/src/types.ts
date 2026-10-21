@@ -39,6 +39,7 @@ export interface AnalyzeResponse {
   message: string | null;
   disclaimer: string;
   see_a_dentist: string;
+  advice_reviewed?: boolean;          // true only while the advice text is exactly what a dentist approved
   red_flag: boolean;
   deletion_code: string | null;       // set only when the user opted in to keeping their photo
 }

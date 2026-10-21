@@ -53,7 +53,7 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
       <Fold title={t("result.avoid")}><List items={sec.avoid} /></Fold>
       <Fold title={t("result.seeDentist")}><p>{content("sections.see_dentist", sec.see_dentist)}</p></Fold>
     </div>
-    <p className="label">{t("result.draftNote")}</p>
+    <p className="label">{t(res.advice_reviewed ? "result.reviewedNote" : "result.draftNote")}</p>
   </section>
   );
 

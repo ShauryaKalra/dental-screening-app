@@ -71,7 +71,7 @@ On this set the gate has been run for real: a one-epoch retrain with no new phot
 
 ## New classes
 
-A retrained model may have `healthy` and `not_a_teeth_photo`. The API handles both: `healthy` shows "No clear signs found" (routine, with draft advice that never claims good health), and a confident `not_a_teeth_photo` returns the retake screen with "this does not look like a photo of teeth", never a finding. Every other class needs an entry in `backend/app/content/advice.json`, and `promote` refuses a model without one. The `healthy` advice is draft until a dentist reviews it.
+A retrained model may have `healthy` and `not_a_teeth_photo`. The API handles both: `healthy` shows "No clear signs found" (routine, with draft advice that never claims good health), and a confident `not_a_teeth_photo` returns the retake screen with "this does not look like a photo of teeth", never a finding. Every other class needs an entry in `backend/app/content/advice.json`, and `promote` refuses a model without one. The `healthy` advice was in the file when the dentist approved the wording on 2026-10-21; any new class's advice is unreviewed, and editing `advice.json` brings the draft label back until it is re-stamped.
 
 ## Deletions carry forward
 

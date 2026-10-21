@@ -4,7 +4,7 @@ A web app where someone photographs their teeth and gets a screening result: wha
 
 **It is a screening aid, not a diagnosis.** It is for the general public, not dentists. Read [Known limits](#known-limits-read-this) before showing it to anyone.
 
-> **Status: a test deployment, not production.** It began as a deep learning course project (the original notebook is not part of this repo). Legal text is DRAFT, the care advice has not been reviewed by a dentist, and the golden set is a dev set. See [What is still open](#what-is-still-open).
+> **Status: a test deployment, not production.** It began as a deep learning course project (the original notebook is not part of this repo). Legal text is DRAFT and skipped for now, the care advice wording was approved by a dentist on 2026-10-21 (reviewer name not yet recorded), hosting is on hold, and the golden set is a dev set. See [What is still open](#what-is-still-open).
 
 ## What it does
 
@@ -111,7 +111,8 @@ Only the owner can supply these; each is tracked in [docs/PLACEHOLDERS.md](docs/
 - **Legal review.** Every policy file is marked `DRAFT, needs legal review`. The DPDP Act points listed there come from secondary sources and are unverified.
 - **A real golden set.** `ml/golden/` is empty. Until it holds dentist-labelled phone photos, the gate has no real yardstick. `ml/golden-dev/` is a dev set sampled from the dataset (not dentist-labelled, not phone photos, possible overlap with the original training data), kept apart so it can never mix into the real one. Use it with `GOLDEN_DIR=ml/golden-dev`.
 - **A decision on the calculus challenger.** `mobilenetv2-imagenet-r20261021-4d5038` is registered, gated (`recommend`, on the dev set) and waiting; promoting it is yours: `python -m ml.registry promote <version> --override-gate "reason"`, undo with `python -m ml.registry rollback`.
-- The care advice (`backend/app/content/advice.json`) and the locale wording are DRAFT until a dentist reviews them.
+- The care advice (`backend/app/content/advice.json`) was approved by a dentist on 2026-10-21; the reviewer's name still needs recording. The app shows "Wording reviewed by a dentist" only while the advice text matches what was approved (a hash check). Any edit brings the draft label back until it is re-reviewed and re-stamped with `python -m backend.app.advice_review --stamp`. A future Hindi wording needs its own review.
+- **On hold on purpose (test deployment, presented to a teacher):** legal review of the policy text, and hosting (domain, region, TLS, S3).
 
 ## Tests
 

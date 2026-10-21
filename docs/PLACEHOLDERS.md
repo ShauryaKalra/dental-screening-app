@@ -25,7 +25,7 @@ Every policy file is DRAFT, needs legal review, until this list is empty and a l
 
 - [ ] **Retention period**: `RETENTION_MONTHS` in the environment, currently 24. Confirm it, then update the policy text to match.
 - [ ] **Contact email and grievance contact**: Also needed for the footer or about page if you want them shown outside the policy.
-- [ ] **Dentist who reviews the advice wording**: `backend/app/content/advice.json` and the care tips are DRAFT until this person signs them off.
+- [ ] **Name of the dentist who approved the advice wording**: A dentist approved the wording on 2026-10-21. The name is not recorded yet: put it in `_review.reviewer` in `backend/app/content/advice.json` and re-stamp with `python -m backend.app.advice_review --stamp --reviewer "..." --date ...`. Any edit to the advice text switches the draft label back on until re-stamped.
 - [ ] **Dentist(s) who label photos**: Needed for the reviewer page in phase 5. Their names or roles also go in the policy.
 - [ ] **Hosting region and provider**: India if possible. Also decides whether a reverse proxy logs visitor IP addresses.
 - [ ] **Reviewer password and session secret**: `REVIEWER_PASSWORD` switches the reviewer page on (unset means off) and `SESSION_SECRET` keeps sessions valid across restarts. Use long random values, never the ones in the test config.

@@ -77,6 +77,7 @@
     "fig": "Fig. 1",
     "finding": "Finding",
     "draftNote": "Draft wording, not yet reviewed by a dentist.",
+    "reviewedNote": "Wording reviewed by a dentist. General information only.",
     "deletionTitle": "Your deletion code",
     "deletionBody": "Keep this code. It is the only way to remove your photo later, because we do not know who you are. Using it also withdraws your consent."
   },

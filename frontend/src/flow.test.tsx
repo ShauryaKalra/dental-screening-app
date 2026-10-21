@@ -135,6 +135,29 @@ describe("analysis flow", () => {
   });
 });
 
+describe("review label", () => {
+  const run = async (body: Partial<AnalyzeResponse>) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", reply(body));
+    setup();
+    await toCapture(user);
+    await upload(user);
+    await user.click(screen.getByRole("button", { name: "Skip this question" }));
+    await screen.findByText("Possible signs of tooth decay");
+  };
+
+  it("says reviewed only when the API says the text is the approved text", async () => {
+    await run({ advice_reviewed: true });
+    expect(screen.getByText(/Wording reviewed by a dentist/)).toBeInTheDocument();
+    expect(screen.queryByText(/Draft wording/)).toBeNull();
+  });
+
+  it("falls back to the draft label otherwise", async () => {
+    await run({ advice_reviewed: false });
+    expect(screen.getByText(/Draft wording/)).toBeInTheDocument();
+  });
+});
+
 describe("look-alike note", () => {
   const run = async (advice: AnalyzeResponse["advice"]) => {
     const user = userEvent.setup();

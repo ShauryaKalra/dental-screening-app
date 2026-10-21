@@ -29,6 +29,7 @@ from ml.preprocess import open_image, to_tensor
 from ml.registry import ensure_baseline, resolve_model
 
 from . import contributions, monitor, quality, reviewer
+from .advice_review import is_reviewed
 from .clinics import ClinicService, choose_provider
 from .config import Settings
 from .db import make_engine, migrate
@@ -97,6 +98,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
     # Keep uploads (max 8 MB) in memory: Starlette would otherwise spill anything over 1 MB to a temp file.
     starlette.formparsers.MultiPartParser.spool_max_size = cfg.max_upload_bytes + MULTIPART_OVERHEAD
     advice = json.loads(cfg.advice_path.read_text())
+    advice_reviewed = is_reviewed(advice)          # false the moment the advice text differs from what a dentist approved
     limiter = RateLimiter(cfg.rate_limit_per_min)
     delete_limiter = RateLimiter(cfg.delete_rate_limit_per_min)      # much tighter: deletion codes must not be guessable by trial
     logging.getLogger("httpx").setLevel(logging.WARNING)      # httpx logs full request URLs, which can carry a typed place name
@@ -242,7 +244,7 @@ def create_app(settings: Settings | None = None, http_client: httpx.AsyncClient 
             del data
 
         base = {"request_id": rid, "model_version": app.state.version, "disclaimer": advice["disclaimer"],
-                "see_a_dentist": advice["see_a_dentist"], "red_flag": red_flag,
+                "see_a_dentist": advice["see_a_dentist"], "advice_reviewed": advice_reviewed, "red_flag": red_flag,
                 "deletion_code": None}      # set in phase 4, only when `contribute` is true and the photo is stored
         urgent_advice = {"summary": advice["urgent"]["summary"], "tips": advice["urgent"]["tips"]}
         empty = {"top": None, "urgency": "urgent" if red_flag else None,

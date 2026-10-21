@@ -139,6 +139,17 @@ def test_advice_copy_rules():
     assert {v["urgency"] for v in ADVICE["classes"].values()} <= {"routine", "soon"}
 
 
+def test_advice_review_matches_text():
+    """Fails if the advice text is edited without a new dentist sign-off and re-stamp (python -m backend.app.advice_review --stamp)."""
+    from backend.app.advice_review import is_reviewed
+    assert is_reviewed(ADVICE), "advice.json changed since the dentist approved it; get it re-reviewed, then re-stamp"
+    assert not is_reviewed({**ADVICE, "disclaimer": ADVICE["disclaimer"] + " edited"})
+
+
+def test_response_says_whether_advice_is_reviewed(client):
+    assert post(client, make_jpeg()).json()["advice_reviewed"] is True
+
+
 def test_look_alike_notes():
     """Tartar and gum inflammation are easy to mix up in photos, so each one's advice says so. The note is plain text, no claims."""
     for label in ("calculus", "gingivitis"):

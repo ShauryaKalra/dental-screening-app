@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT. Needs review by a dental professional before any public use. No medicines or named products on purpose.",
+  "_status": "Wording approved by a dentist (see _review). Any edit to the advice text makes the app show the draft label again until it is re-reviewed and re-stamped. No medicines or named products on purpose.",
   "disclaimer": "This is a screening aid, not a diagnosis. It looks at one photo and cannot see between teeth, under the gums or inside the tooth. Only a dentist can tell you what is really going on.",
   "see_a_dentist": "If something looks or feels wrong, or you are unsure, please see a dentist.",
   "urgent": {
@@ -120,5 +120,11 @@
         "see_dentist": "Keep up regular check-ups. See a dentist sooner if there is pain, bleeding gums, a sore that does not heal, or anything that looks or feels wrong."
       }
     }
+  },
+  "_review": {
+    "scope": "care advice wording",
+    "reviewer": "[[PLACEHOLDER: name of the dentist who approved the advice wording]]",
+    "date": "2026-10-21",
+    "sha256": "014501c20eccbce747bf2acc0eff9406225b8ddb13c14c3f4d32602eccba0828"
   }
 }
