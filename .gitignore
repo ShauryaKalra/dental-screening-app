@@ -20,3 +20,18 @@ ml/manifests/
 ml/reports/
 ml/artifacts/versions/
 ml/artifacts/active_model.json
+
+# datasets and model checkpoints (large, not source)
+ANN data/
+*.pt
+*.csv
+*.jpg
+*.jpeg
+
+# dataset photos in docs, local editor settings (one file holds a password)
+docs/screenshots/
+.vscode/
+*.code-workspace
+
+# local snapshot copy of the app
+dental-screening-app/
