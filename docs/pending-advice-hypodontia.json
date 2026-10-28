@@ -1,0 +1,21 @@
+{
+  "_status": "DRAFT, needs dentist review. NOT part of backend/app/content/advice.json on purpose: adding it there would cancel the dentist's approval of the existing wording until everything is re-reviewed and re-stamped. To use it: have a dentist review this text, copy the 'hypodontia' entry into the 'classes' object of advice.json, then run: python -m backend.app.advice_review --stamp --reviewer \"Dr ...\" --date YYYY-MM-DD. A model that has a hypodontia class cannot be promoted until that is done.",
+  "hypodontia": {
+    "display_name": "Possible signs of missing teeth",
+    "urgency": "routine",
+    "summary": "Some teeth may be missing or may not have grown in. A dentist can check whether this is expected for your age and talk through options.",
+    "sections": {
+      "about": "Sometimes one or more teeth never form (this is called hypodontia) or are lost later on. In children, a baby tooth can also still be waiting to come through. A photo cannot tell which of these it is, or whether a tooth is hidden under the gum.",
+      "at_home": [
+        "Brush twice a day with a soft brush and fluoride toothpaste, including the teeth next to any gap.",
+        "Clean between your teeth every day, as gaps can trap food.",
+        "Keep your regular check-ups so the gap and neighbouring teeth can be watched over time."
+      ],
+      "avoid": [
+        "Pulling or pushing on loose baby teeth.",
+        "Putting off a check-up for a child whose teeth seem late to arrive."
+      ],
+      "see_dentist": "Mention it at your next check-up so a dentist can check, for example with an X-ray, whether a tooth is missing or still to come. Go sooner if there is pain, swelling, or a tooth is lost after an injury."
+    }
+  }
+}

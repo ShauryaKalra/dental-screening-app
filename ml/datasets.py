@@ -4,10 +4,11 @@ Why a config: every dataset has its own folder layout, label meaning, licence an
 trainer cap how much of a class any one dataset supplies, and lets the report score each dataset on its own, so a shortcut such
 as "this camera style means caries" shows up as one dataset scoring very differently from the rest.
 
-Two kinds of dataset are understood:
+Three kinds of dataset are understood:
 - "folders": class folders whose names contain the class keyword, like the original Kaggle set (see ml.data.scan_dataset).
 - "yolo_boxes": images with a YOLO label file next to them. An image with at least one box gets the dataset's single `label`.
-  An image with no boxes is NOT used: no boxes does not mean healthy."""
+  An image with no boxes is NOT used: no boxes does not mean healthy.
+- "single_label": every image under the folder gets the dataset's one `label` (a healthy-teeth set, a set of non-tooth pictures)."""
 import json
 import random
 from dataclasses import dataclass
@@ -15,7 +16,7 @@ from pathlib import Path
 
 from ml.data import EXTS, scan_dataset
 
-KINDS = {"folders", "yolo_boxes"}
+KINDS = {"folders", "yolo_boxes", "single_label"}
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "datasets.json"
 
@@ -56,8 +57,10 @@ def load_config(path: Path = DEFAULT_CONFIG, base: Path = ROOT) -> list[Source]:
                 raise DatasetConfigError(f"{where}: '{key}' is required (the licence and source are recorded for every dataset)")
         if d["kind"] not in KINDS:
             raise DatasetConfigError(f"{where}: kind must be one of {sorted(KINDS)}")
-        if d["kind"] == "yolo_boxes" and not d.get("label"):
-            raise DatasetConfigError(f"{where}: a yolo_boxes dataset needs a 'label'")
+        if d["kind"] in ("yolo_boxes", "single_label") and not d.get("label"):
+            raise DatasetConfigError(f"{where}: a {d['kind']} dataset needs a 'label'")
+        if d["kind"] == "folders" and d.get("label"):
+            raise DatasetConfigError(f"{where}: a folders dataset takes its labels from folder names, not a 'label'")
         cap = d.get("max_per_class")
         if cap is not None and (not isinstance(cap, int) or isinstance(cap, bool) or cap < 1):
             raise DatasetConfigError(f"{where}: max_per_class must be a positive whole number or left out")
@@ -76,6 +79,10 @@ def _yolo_rows(src: Source) -> list[tuple[str, str]]:
         if label_file.is_file() and label_file.stat().st_size > 0:
             rows.append((str(img), src.label))
     return rows
+
+
+def _single_label_rows(src: Source) -> list[tuple[str, str]]:
+    return [(str(p), src.label) for p in sorted(src.root.rglob("*")) if p.suffix.lower() in EXTS and not p.name.startswith(".")]
 
 
 def cap_per_class(rows: list[tuple[str, str]], cap: int | None, seed: int) -> list[tuple[str, str]]:
@@ -105,7 +112,7 @@ def scan_sources(sources: list[Source], seed: int = 42) -> tuple[list[tuple[str,
             continue
         if not s.root.is_dir():
             raise DatasetConfigError(f"dataset '{s.name}': folder not found: {s.root}")
-        found = scan_dataset(s.root) if s.kind == "folders" else _yolo_rows(s)
+        found = scan_dataset(s.root) if s.kind == "folders" else _yolo_rows(s) if s.kind == "yolo_boxes" else _single_label_rows(s)
         if not found:
             raise DatasetConfigError(f"dataset '{s.name}': no usable images under {s.root}")
         kept = cap_per_class(found, s.max_per_class, seed)

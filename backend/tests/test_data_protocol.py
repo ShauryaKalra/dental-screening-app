@@ -324,3 +324,33 @@ def test_each_dataset_gets_its_own_held_out_score(tmp_path):
     logits[:, classes.index("caries")] = 5                                          # a model that answers caries for everything
     rep = per_source_report(logits, y, d["sources"]["test"], classes)
     assert rep["two"]["accuracy"] == 1.0 and rep["one"]["accuracy"] < 0.5 and rep["one"]["answered_as"]["caries"] == 1.0
+
+
+def test_a_single_label_dataset_gives_every_image_its_one_label_and_respects_the_cap(tmp_path):
+    from ml.datasets import load_config, scan_sources
+    for i in range(8):
+        d = tmp_path / "healthy" / ("sub" if i % 2 else "")
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{i}.jpg").write_bytes(distinct_image(300 + i, 64))
+    (tmp_path / "healthy" / ".hidden.jpg").write_bytes(b"x")
+    (tmp_path / "healthy" / "notes.txt").write_text("not an image")
+    cfg = _config(tmp_path, [_item("h", "healthy", kind="single_label", label="healthy", max_per_class=5)])
+    del_label = load_config(cfg, tmp_path)
+    rows, summary = scan_sources(del_label, seed=2)
+    assert len(rows) == 5 and {r[1] for r in rows} == {"healthy"} and summary["h"]["found"] == {"healthy": 8}
+
+
+def test_a_single_label_dataset_without_a_label_and_a_folders_dataset_with_one_are_refused(tmp_path):
+    from ml.datasets import DatasetConfigError, load_config
+    with pytest.raises(DatasetConfigError, match="needs a 'label'"):
+        load_config(_config(tmp_path, [_item("a", "x", kind="single_label")]), tmp_path)
+    with pytest.raises(DatasetConfigError, match="folder names"):
+        load_config(_config(tmp_path, [_item("a", "x", label="caries")]), tmp_path)
+
+
+def test_the_shipped_dataset_config_is_valid_and_every_dataset_names_a_licence_and_source():
+    from ml.datasets import load_config
+    sources = load_config()
+    assert {s.name for s in sources} >= {"kaggle-oral-diseases", "zenodo-caries-photos", "mio-healthy"}
+    assert all(s.licence and s.url for s in sources)
+    assert all(s.max_per_class for s in sources if s.name in {"zenodo-caries-photos", "oxford-pets", "kaggle-hypodontia"})   # one-style or non-core data is always capped
