@@ -354,3 +354,30 @@ def test_the_shipped_dataset_config_is_valid_and_every_dataset_names_a_licence_a
     assert {s.name for s in sources} >= {"kaggle-oral-diseases", "zenodo-caries-photos", "mio-healthy"}
     assert all(s.licence and s.url for s in sources)
     assert all(s.max_per_class for s in sources if s.name in {"zenodo-caries-photos", "oxford-pets", "kaggle-hypodontia"})   # one-style or non-core data is always capped
+
+
+# datasets with one photo per subject
+
+def test_a_one_photo_per_subject_dataset_is_never_grouped_or_flagged_as_a_conflict():
+    from ml.data import grouped_by_source
+    H = chain(4, step=1)                                                         # four photos whose hashes are 1 bit apart
+    labels = np.array(["healthy", "gingivitis", "healthy", "gingivitis"])
+    source = np.array(["mio", "mio", "other", "other"])
+    gid, conflict = grouped_by_source(H, labels, source, {"mio"})
+    assert not conflict[:2].any() and gid[0] != gid[1]                           # mio: separate groups, no conflict
+    assert conflict[2:].all() and gid[2] == gid[3]                               # other: still grouped, and a real conflict
+    assert not set(gid[:2]) & set(gid[2:])
+
+
+def test_a_one_photo_per_subject_dataset_is_never_removed_as_a_look_alike_of_held_out_images():
+    from ml.data import leak_mask_by_source
+    H = chain(3, step=1)
+    source = np.array(["mio", "other", "other"])
+    hit = leak_mask_by_source(H, np.array([0, 1]), np.array([2]), source, {"mio"})
+    assert hit.tolist() == [False, True]                                         # image 0 is as close as image 1, but is kept
+
+
+def test_the_config_marks_mio_as_one_photo_per_subject():
+    from ml.datasets import load_config
+    by = {s.name: s for s in load_config()}
+    assert not by["mio-healthy"].dedupe and not by["mio-gingivitis"].dedupe and by["kaggle-oral-diseases"].dedupe

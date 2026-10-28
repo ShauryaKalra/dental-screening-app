@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT, needs dentist review. NOT part of backend/app/content/advice.json on purpose: adding it there would cancel the dentist's approval of the existing wording until everything is re-reviewed and re-stamped. To use it: have a dentist review this text, copy the 'hypodontia' entry into the 'classes' object of advice.json, then run: python -m backend.app.advice_review --stamp --reviewer \"Dr ...\" --date YYYY-MM-DD. A model that has a hypodontia class cannot be promoted until that is done.",
+  "_status": "APPROVED by a dentist (reported by the project owner on 2026-10-28) and moved into backend/app/content/advice.json. Kept here only as a record; the live copy is advice.json.",
   "hypodontia": {
     "display_name": "Possible signs of missing teeth",
     "urgency": "routine",

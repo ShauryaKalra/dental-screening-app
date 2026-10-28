@@ -24,9 +24,9 @@ from backend.app.storage import Storage
 from ml.data import (
     GROUP_T,
     LEAK_T,
-    clean_group_ids,
     group_split,
-    leak_mask,
+    grouped_by_source,
+    leak_mask_by_source,
     load_files,
     prepare_bytes,
     scan_dataset,
@@ -90,7 +90,7 @@ LOOK_ALIKE_PAIR = {"calculus", "gingivitis"}      # the two findings that genuin
 
 
 def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False, group_t: int = GROUP_T, leak_t: int = LEAK_T,
-                  keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None):
+                  keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None, no_dedupe: set[str] | None = None):
     """The original dataset with the corrected cleaning protocol. Returns pixels and labels for train, val and test, plus "stats".
 
     1. Copies of the same picture are grouped tightly (group_t bits), so look-alike photos are never chained into one blob.
@@ -108,13 +108,14 @@ def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False
     ok, arr, H = load_files([p for p, _ in rows], img)
     labels = np.array([str(rows[i][1]) for i in ok])
     source = np.array([tagged[i][2] for i in ok])
-    gid, conflict = clean_group_ids(H, labels, group_t)
+    no_dedupe = no_dedupe or set()
+    gid, conflict = grouped_by_source(H, labels, source, no_dedupe, group_t)
     keep = np.where(~conflict)[0]
     sp = group_split(labels[keep], gid[keep], 0.15, 0.15, seed)
     tr, va, te = (keep[sp[k]] for k in ("train", "val", "test"))
-    va_leak = leak_mask(H, va, te, leak_t)
+    va_leak = leak_mask_by_source(H, va, te, source, no_dedupe, leak_t)
     va = va[~va_leak]
-    tr_leak = leak_mask(H, tr, np.concatenate([va, te]), leak_t)
+    tr_leak = leak_mask_by_source(H, tr, np.concatenate([va, te]), source, no_dedupe, leak_t)
     tr = tr[~tr_leak]
     pairs_added = 0
     if keep_look_alike_pairs:
@@ -124,7 +125,7 @@ def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False
             if set(labels[members]) <= LOOK_ALIKE_PAIR:
                 pair |= members
         pair_idx = np.where(pair)[0]
-        pair_idx = pair_idx[~leak_mask(H, pair_idx, np.concatenate([va, te]), leak_t)]
+        pair_idx = pair_idx[~leak_mask_by_source(H, pair_idx, np.concatenate([va, te]), source, no_dedupe, leak_t)]
         pairs_added = len(pair_idx)
         tr = np.concatenate([tr, pair_idx])
     stats = {"look_alike_pair_images_added_to_train": pairs_added, "raw_images": len(labels), "dropped_as_label_conflict": int(conflict.sum()), "kept_images": len(keep),
@@ -284,7 +285,8 @@ def _fit(model, train_dl, val_dl, criterion, dev, params, epochs: int, lr: float
 def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, data_root: Path, base_ckpt: Path | None, base_version: str,
             epochs: int = 8, lr: float = 1e-4, batch: int = 32, patience: int = 4, seed: int = 42, dev: torch.device | None = None,
             *, init: str = "champion", head_epochs: int = 0, head_lr: float = 1e-3, pretrained: bool = True, img_size: int = 224,
-            keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None, datasets_summary: dict | None = None) -> str:
+            keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None, datasets_summary: dict | None = None,
+            no_dedupe: set[str] | None = None) -> str:
     """Trains one challenger and registers it. Returns its version id.
 
     init="champion": fine-tune from base_ckpt (the default). init="imagenet": start from ImageNet weights with a fresh head and
@@ -299,7 +301,7 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
         old_classes, img = list(ck["classes"]), int(ck["img_size"])
     else:
         ck, old_classes, img = None, [], img_size
-    orig = load_original(Path(data_root or "."), img, seed, keep_look_alike_pairs=keep_look_alike_pairs, tagged_rows=tagged_rows)
+    orig = load_original(Path(data_root or "."), img, seed, keep_look_alike_pairs=keep_look_alike_pairs, tagged_rows=tagged_rows, no_dedupe=no_dedupe)
     empty = (np.empty((0, img, img, 3), np.uint8), np.array([], dtype=str))
     new, used_ids = load_manifest_images(session, storage, manifest, img) if manifest else ({"train": empty, "val": empty}, {"train": [], "val": []})
     labels_used = {str(x) for x in (*orig["train"][1], *orig["val"][1], *orig["test"][1], *new["train"][1], *new["val"][1])}   # plain str: numpy strings do not survive a safe torch.load
@@ -412,9 +414,11 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if bool(a.data_root) == bool(a.datasets):
         ap.error("give exactly one of --data-root or --datasets")
-    tagged, summary = (None, None)
+    tagged, summary, no_dedupe = None, None, set()
     if a.datasets:
-        tagged, summary = scan_sources(load_config(a.datasets), a.seed)
+        sources = load_config(a.datasets)
+        no_dedupe = {x.name for x in sources if x.enabled and not x.dedupe}
+        tagged, summary = scan_sources(sources, a.seed)
         print(json.dumps(summary, indent=1))
     cfg = Settings()
     migrate(cfg.database_url)
@@ -429,9 +433,9 @@ if __name__ == "__main__":
             raise SystemExit(0)
         man = build_manifest.build_manifest(s, store, trainable, seed=a.seed)
         if a.from_imagenet:
-            vid = retrain(s, store, cfg, man, a.data_root, None, "imagenet", a.epochs, a.lr, patience=6, seed=a.seed, init="imagenet", head_epochs=a.head_epochs, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary)
+            vid = retrain(s, store, cfg, man, a.data_root, None, "imagenet", a.epochs, a.lr, patience=6, seed=a.seed, init="imagenet", head_epochs=a.head_epochs, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary, no_dedupe=no_dedupe)
         else:
-            vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary)
+            vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary, no_dedupe=no_dedupe)
         print(f"challenger {vid} trained on manifest {man['id']} ({len(man['items'])} kept photos)")
         if not a.no_gate:
             d = gate.run_gate(s, vid, Path(champ.artifact_path), champ.id, max_recall_drop=cfg.gate_max_recall_drop)

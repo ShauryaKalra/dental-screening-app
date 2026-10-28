@@ -161,3 +161,26 @@ def leak_mask(H: np.ndarray, candidates: np.ndarray, held_out: np.ndarray, leak_
     if len(candidates) == 0 or len(held_out) == 0:
         return np.zeros(len(candidates), dtype=bool)
     return (min_hamming(H[candidates], H[held_out, 0]) <= leak_t).any(axis=1)
+
+
+def grouped_by_source(H: np.ndarray, labels: np.ndarray, source: np.ndarray, no_dedupe: set[str], group_t: int = GROUP_T) -> tuple[np.ndarray, np.ndarray]:
+    """clean_group_ids, except that images from a `no_dedupe` dataset are never grouped or flagged as conflicts: each is its own group.
+
+    For a dataset known to hold one photo per subject (MIO: file names are subject numbers), a perceptual hash cannot tell front-on
+    bite photos of different people apart, so grouping them only drops good, correctly labelled pictures as "conflicts"."""
+    gid = np.zeros(len(labels), dtype=int)
+    conflict = np.zeros(len(labels), dtype=bool)
+    keep = np.where(~np.isin(source, list(no_dedupe)))[0]
+    base = 0
+    if len(keep):
+        g, c = clean_group_ids(H[keep], labels[keep], group_t)
+        gid[keep], conflict[keep], base = g, c, int(g.max()) + 1
+    skip = np.where(np.isin(source, list(no_dedupe)))[0]
+    gid[skip] = base + np.arange(len(skip))
+    return gid, conflict
+
+
+def leak_mask_by_source(H: np.ndarray, candidates: np.ndarray, held_out: np.ndarray, source: np.ndarray, no_dedupe: set[str], leak_t: int = LEAK_T) -> np.ndarray:
+    """leak_mask, except that candidates from a `no_dedupe` dataset are never removed as look-alikes (same reason as grouped_by_source)."""
+    hit = leak_mask(H, candidates, held_out, leak_t)
+    return hit & ~np.isin(source[candidates], list(no_dedupe))

@@ -38,7 +38,8 @@
       "licence": "CC BY 4.0 (credit the authors)",
       "url": "https://zenodo.org/records/21140854",
       "enabled": true,
-      "notes": "Healthy gingiva photos, one camera (Canon EOS R50). Same camera as mio-gingivitis, so healthy and gingivitis share a photo style."
+      "notes": "Healthy gingiva photos, one camera (Canon EOS R50). Same camera as mio-gingivitis, so healthy and gingivitis share a photo style. One photo per subject (file names are subject numbers), so duplicate grouping is off: the hash cannot separate front-on bite photos of different people.",
+      "dedupe": false
     },
     {
       "name": "mio-gingivitis",
@@ -47,7 +48,9 @@
       "label": "gingivitis",
       "licence": "CC BY 4.0 (credit the authors)",
       "url": "https://zenodo.org/records/21140854",
-      "enabled": true
+      "enabled": true,
+      "dedupe": false,
+      "notes": "One photo per subject (file names are subject numbers), so duplicate grouping is off: the hash cannot separate front-on bite photos of different people."
     },
     {
       "name": "mendeley-gingivitis",

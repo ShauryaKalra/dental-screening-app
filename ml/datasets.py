@@ -35,6 +35,7 @@ class Source:
     label: str | None = None             # yolo_boxes only: the class every boxed image gets
     max_per_class: int | None = None     # most images this dataset may supply for any one class (None = all)
     enabled: bool = True
+    dedupe: bool = True                  # False: one photo per subject, so skip near-duplicate grouping and look-alike removal for it
 
 
 def load_config(path: Path = DEFAULT_CONFIG, base: Path = ROOT) -> list[Source]:
@@ -66,7 +67,7 @@ def load_config(path: Path = DEFAULT_CONFIG, base: Path = ROOT) -> list[Source]:
             raise DatasetConfigError(f"{where}: max_per_class must be a positive whole number or left out")
         if any(s.name == d["name"] for s in out):
             raise DatasetConfigError(f"{where}: the name is used twice")
-        out.append(Source(d["name"], d["kind"], (base / d["root"]).resolve(), d["licence"], d["url"], d.get("label"), cap, bool(d.get("enabled", True))))
+        out.append(Source(d["name"], d["kind"], (base / d["root"]).resolve(), d["licence"], d["url"], d.get("label"), cap, bool(d.get("enabled", True)), bool(d.get("dedupe", True))))
     return out
 
 
