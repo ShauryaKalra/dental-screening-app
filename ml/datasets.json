@@ -52,12 +52,12 @@
     {
       "name": "mendeley-gingivitis",
       "kind": "single_label",
-      "root": "external-datasets/mendeley-gingivitis/extracted",
+      "root": "external-datasets/mendeley-gingivitis/extracted/Dataset",
       "label": "gingivitis",
       "licence": "CC BY 4.0 (credit the authors)",
       "url": "https://data.mendeley.com/datasets/3253gj88rr/1",
       "max_per_class": 800,
-      "enabled": false,
+      "enabled": true,
       "notes": "Periodontist-labelled gingivitis photos with captions."
     },
     {
