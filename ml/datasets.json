@@ -1,0 +1,22 @@
+{
+  "datasets": [
+    {
+      "name": "kaggle-oral-diseases",
+      "kind": "folders",
+      "root": "ANN data",
+      "licence": "see the Kaggle page (not verified here)",
+      "url": "https://www.kaggle.com/datasets/salmansajid05/oral-diseases",
+      "enabled": true
+    },
+    {
+      "name": "zenodo-caries-photos",
+      "kind": "yolo_boxes",
+      "root": "external-datasets/zenodo-caries/extracted/Benchmarking Dataset",
+      "label": "caries",
+      "licence": "CC BY 4.0 (credit the authors)",
+      "url": "https://zenodo.org/records/14827784",
+      "max_per_class": 500,
+      "enabled": true
+    }
+  ]
+}

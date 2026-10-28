@@ -95,7 +95,7 @@ def _bar(n: int, top: int) -> str:
     return "#" * (round(30 * n / top) if top else 0)
 
 
-def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict, comp: dict, golden_note: str | None = None) -> str:
+def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict, comp: dict, golden_note: str | None = None, per_source: dict | None = None) -> str:
     L = [f"# Gate report: {version_id}", "", f"Champion: `{champion_id}`. Golden photos: {comp['n_golden']} (a pass needs {comp['minimum_for_pass']}).", "",
          f"**Verdict: {comp['verdict']}**", ""]
     if golden_note:
@@ -122,6 +122,16 @@ def report_markdown(version_id: str, champion_id: str, champ: dict, chall: dict,
     for i, (ok, bad) in enumerate(zip(h["correct"], h["wrong"], strict=True)):
         L.append(f"{h['bins'][i]:.1f}-{h['bins'][i + 1]:.1f}  {_bar(ok + bad, top):30} {ok}/{bad}")
     L += ["```", "", "Softmax confidence is not a calibrated probability.", ""]
+    if per_source:
+        L += ["## Held-out photos from each training dataset (challenger)", "",
+              "Each dataset's own held-out test photos, scored separately. A dataset that scores far below the others, or whose photos",
+              "are all answered with one class, is a sign the model learned that dataset's look instead of the finding.", "",
+              "| dataset | photos | accuracy | recall per class | answered as (share of its photos) |", "|---|---|---|---|---|"]
+        for name, r in per_source.items():
+            rec = ", ".join(f"{c} {v:.2f}" for c, v in r["recall"].items())
+            ans = ", ".join(f"{c} {v:.0%}" for c, v in r["answered_as"].items() if v > 0)
+            L.append(f"| {name} | {r['n']} | {r['accuracy']:.2f} | {rec} | {ans} |")
+        L.append("")
     return "\n".join(L)
 
 
@@ -142,7 +152,11 @@ def run_gate(session: Session, version_id: str, champion_ckpt: Path, champion_id
     doc = {"version": version_id, "champion": champion_id, "golden_version": g["version"], "golden_note": g.get("note"), "golden_dir": str(golden_root),
            "champion_metrics": champ, "challenger_metrics": chall, "comparison": comp}
     (out_dir / f"{version_id}.json").write_text(json.dumps(doc, indent=1))
-    (out_dir / f"{version_id}.md").write_text(report_markdown(version_id, champion_id, champ, chall, comp, g.get("note")))
+    per_source = None
+    run_file = Path(row.artifact_path).parent / "run.json"
+    if run_file.is_file():
+        per_source = ((json.loads(run_file.read_text()).get("test_report") or {}).get("per_source")) or None
+    (out_dir / f"{version_id}.md").write_text(report_markdown(version_id, champion_id, champ, chall, comp, g.get("note"), per_source))
     row.metrics, row.gate_verdict = json.dumps({"golden": doc["comparison"], "macro_f1": chall["macro_f1"], "champion_macro_f1": champ["macro_f1"]}), comp["verdict"]
     if comp["verdict"] == "reject" and row.status == "challenger":
         row.status = "rejected"

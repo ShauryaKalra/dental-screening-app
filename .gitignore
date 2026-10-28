@@ -35,3 +35,6 @@ docs/screenshots/
 
 # local snapshot copy of the app
 dental-screening-app/
+
+# extra training datasets (large, not source)
+external-datasets/

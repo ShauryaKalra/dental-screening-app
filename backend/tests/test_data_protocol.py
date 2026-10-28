@@ -144,6 +144,27 @@ def test_a_picture_filed_under_two_class_folders_is_dropped_from_the_dataset(tmp
     assert not any(p.endswith("shared.jpg") for k in ("train", "val", "test") for p in d["paths"][k])
 
 
+def test_a_calculus_and_gingivitis_picture_can_be_kept_for_training_only_when_asked(tmp_path):
+    root = write_dataset(tmp_path / "data", CLASSES, per_class=12, size=64)
+    shared = distinct_image(777, 64)
+    (root / "Calculus_images" / "shared.jpg").write_bytes(shared)
+    (root / "Gingivitis_images" / "shared.jpg").write_bytes(shared)
+    d = load_original(root, 64, seed=3, with_paths=True, keep_look_alike_pairs=True)
+    assert d["stats"]["look_alike_pair_images_added_to_train"] == 2
+    assert sum(p.endswith("shared.jpg") for p in d["paths"]["train"]) == 2
+    assert not any(p.endswith("shared.jpg") for k in ("val", "test") for p in d["paths"][k])
+
+
+def test_a_picture_filed_under_caries_and_calculus_is_never_kept_as_a_look_alike_pair(tmp_path):
+    root = write_dataset(tmp_path / "data", CLASSES, per_class=12, size=64)
+    shared = distinct_image(778, 64)
+    (root / "Calculus_images" / "other.jpg").write_bytes(shared)
+    (root / "Caries_images" / "other.jpg").write_bytes(shared)
+    d = load_original(root, 64, seed=3, with_paths=True, keep_look_alike_pairs=True)
+    assert d["stats"]["look_alike_pair_images_added_to_train"] == 0
+    assert not any(p.endswith("other.jpg") for k in ("train", "val", "test") for p in d["paths"][k])
+
+
 def test_copies_of_a_picture_stay_together_when_the_dataset_is_split(tmp_path):
     root = write_dataset(tmp_path / "data", CLASSES, per_class=12, size=64)
     base = root / "Caries_images"
@@ -228,3 +249,78 @@ def test_training_from_imagenet_weights_needs_no_champion_and_stores_its_tempera
 
 def test_the_original_checkpoint_has_no_temperature_so_nothing_changes_for_it(tmp_path):
     assert read_temperature(tiny_checkpoint(tmp_path / "x.pt", CLASSES)) == 1.0
+
+
+# several datasets behind one config
+
+def _config(tmp_path, items):
+    import json
+    p = tmp_path / "datasets.json"
+    p.write_text(json.dumps({"datasets": items}))
+    return p
+
+
+def _item(name, root, **kw):
+    return {"name": name, "kind": "folders", "root": root, "licence": "CC BY 4.0", "url": "https://example.org", **kw}
+
+
+def test_a_config_without_a_licence_or_source_is_refused(tmp_path):
+    from ml.datasets import DatasetConfigError, load_config
+    bad = _item("a", "x")
+    del bad["licence"]
+    with pytest.raises(DatasetConfigError, match="licence"):
+        load_config(_config(tmp_path, [bad]), tmp_path)
+    with pytest.raises(DatasetConfigError, match="used twice"):
+        load_config(_config(tmp_path, [_item("a", "x"), _item("a", "y")]), tmp_path)
+    with pytest.raises(DatasetConfigError, match="label"):
+        load_config(_config(tmp_path, [_item("a", "x", kind="yolo_boxes")]), tmp_path)
+    with pytest.raises(DatasetConfigError, match="max_per_class"):
+        load_config(_config(tmp_path, [_item("a", "x", max_per_class=0)]), tmp_path)
+
+
+def test_a_missing_dataset_folder_stops_before_training(tmp_path):
+    from ml.datasets import DatasetConfigError, load_config, scan_sources
+    src = load_config(_config(tmp_path, [_item("a", "nope")]), tmp_path)
+    with pytest.raises(DatasetConfigError, match="folder not found"):
+        scan_sources(src)
+
+
+def test_every_image_is_tagged_with_its_dataset_and_a_cap_limits_each_class(tmp_path):
+    from ml.datasets import load_config, scan_sources
+    write_dataset(tmp_path / "one", CLASSES, per_class=6)
+    write_dataset(tmp_path / "two", ["caries"], per_class=9)
+    src = load_config(_config(tmp_path, [_item("one", "one"), _item("two", "two", max_per_class=4)]), tmp_path)
+    rows, summary = scan_sources(src, seed=1)
+    assert sum(r[2] == "one" for r in rows) == 30 and sum(r[2] == "two" for r in rows) == 4
+    assert summary["two"]["found"] == {"caries": 9} and summary["two"]["used"] == {"caries": 4}
+    assert scan_sources(src, seed=1)[0] == rows                                    # same seed, same choice
+
+
+def test_yolo_images_without_boxes_are_never_used_and_never_called_healthy(tmp_path):
+    from ml.datasets import load_config, scan_sources
+    for i, boxes in enumerate(["0 0.5 0.5 0.2 0.2\n", "", "0 0.3 0.3 0.1 0.1\n"]):
+        (tmp_path / "z" / "train" / "images").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "z" / "train" / "yolo").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "z" / "train" / "images" / f"p{i}.jpg").write_bytes(distinct_image(50 + i, 64))
+        (tmp_path / "z" / "train" / "yolo" / f"p{i}.txt").write_text(boxes)
+    rows, _ = scan_sources(load_config(_config(tmp_path, [_item("z", "z", kind="yolo_boxes", label="caries")]), tmp_path))
+    assert sorted(r[0].split("/")[-1] for r in rows) == ["p0.jpg", "p2.jpg"] and {r[1] for r in rows} == {"caries"}
+
+
+def test_each_dataset_gets_its_own_held_out_score(tmp_path):
+    from ml.datasets import load_config, scan_sources
+    from ml.retrain import per_source_report
+    write_dataset(tmp_path / "one", CLASSES, per_class=14)
+    (tmp_path / "two" / "Caries_images").mkdir(parents=True)
+    for i in range(14):                                                              # different pictures from dataset one
+        (tmp_path / "two" / "Caries_images" / f"{i}.jpg").write_bytes(distinct_image(9000 + i, 64))
+    rows, _ = scan_sources(load_config(_config(tmp_path, [_item("one", "one"), _item("two", "two")]), tmp_path))
+    d = load_original(tmp_path, 64, seed=3, tagged_rows=rows)
+    assert set(d["sources"]["test"]) <= {"one", "two"} and len(d["sources"]["test"]) == len(d["test"][1])
+    assert d["stats"]["images_per_dataset"]["train"]["two"] > 0
+    classes = sorted(CLASSES)
+    y = np.array([classes.index(c) for c in d["test"][1]])
+    logits = np.zeros((len(y), len(classes)))
+    logits[:, classes.index("caries")] = 5                                          # a model that answers caries for everything
+    rep = per_source_report(logits, y, d["sources"]["test"], classes)
+    assert rep["two"]["accuracy"] == 1.0 and rep["one"]["accuracy"] < 0.5 and rep["one"]["answered_as"]["caries"] == 1.0
