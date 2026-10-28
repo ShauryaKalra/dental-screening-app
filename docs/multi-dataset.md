@@ -63,3 +63,24 @@ Why healthy sits next to gingivitis: both MIO folders come from one camera, so "
 - Mendeley gingivitis: DOI 10.17632/3253gj88rr.1 (one 6.5 GB `.rar`). Extract to `external-datasets/mendeley-gingivitis/extracted/`, then enable.
 - Oxford pets: `https://thor.robots.ox.ac.uk/~vgg/data/pets/images.tar.gz`. Extract to `external-datasets/oxford-pets/extracted/`, then enable.
 - Synthetic non-tooth: `python scripts/make_non_tooth.py external-datasets/synthetic-non-tooth/not_a_teeth_photo 630`.
+
+## Results of training on all of them (2026-10-28)
+
+Same setup, three random seeds (dev golden set of 147 photos, original five classes; the current model scores macro-F1 0.944, recall calculus 0.82, gingivitis 0.97, caries 0.97):
+
+| seed | macro-F1 | calculus | gingivitis | caries | gate | MIO gingivitis / healthy (own test photos) |
+|---|---|---|---|---|---|---|
+| 42 | 0.929 | 0.68 | 0.93 | 1.00 | reject | 0.43 / 0.85 |
+| 7 | 0.968 | 1.00 | 0.83 | 0.97 | reject | 0.28 / 0.97 |
+| 123 | 0.951 | 0.79 | 0.97 | 1.00 | recommend | 0.62 / 0.68 |
+| mean | 0.949 | 0.82 | 0.91 | 0.99 | | |
+
+(An earlier run before the MIO duplicate-check fix scored macro-F1 0.969 and was the first "recommend", but one run is within the noise below.)
+
+**What this shows**
+- Averaged over seeds, the combined model equals the current one on calculus (0.82), is slightly better on caries, discoloration and the non-tooth check, and is **worse on gingivitis** (0.91 against 0.97). Macro-F1 is 0.949 against 0.944: no real difference.
+- Calculus recall swings between 0.68 and 1.00 from seed to seed. The dev set holds 28 calculus photos, so one photo is worth about 3.6 points. A single run cannot rank two models here.
+- **Healthy is not reliable.** On the MIO photos, between 3% and 72% of the gingivitis photos were called healthy, depending on the seed. Telling a person with inflamed gums that "no clear signs were found" is the wrong direction to be wrong in, so this class is not ready.
+- Non-tooth pictures (pets, charts, patterns) are rejected about 100% of the time, and hypodontia photos about 94% to 99%. Both look very different from teeth, so these are easy and say little about hard real-world photos.
+
+**Decision.** The current model stays in service. The combined model is registered (not promoted) for comparison. What would change that: a dentist-labelled test set of a few hundred phone photos (so differences of a few points become measurable), and more healthy and gingivitis photos from more than one source.
