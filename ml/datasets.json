@@ -1,0 +1,88 @@
+{
+  "datasets": [
+    {
+      "name": "kaggle-oral-diseases",
+      "kind": "folders",
+      "root": "ANN data",
+      "licence": "see the Kaggle page (not verified here)",
+      "url": "https://www.kaggle.com/datasets/salmansajid05/oral-diseases",
+      "enabled": true,
+      "notes": "calculus, caries, gingivitis, discoloration, ulcer. Its YOLO-annotated folder is skipped on purpose: data.yaml says nc 1 but lists four names, and the files do not say which class a box is, so its class labels cannot be trusted."
+    },
+    {
+      "name": "kaggle-hypodontia",
+      "kind": "single_label",
+      "root": "ANN data/hypodontia",
+      "label": "hypodontia",
+      "licence": "see the Kaggle page (not verified here)",
+      "url": "https://www.kaggle.com/datasets/salmansajid05/oral-diseases",
+      "max_per_class": 600,
+      "enabled": true,
+      "notes": "New class. A model trained with it cannot be promoted until a dentist reviews docs/pending-advice-hypodontia.json and it is added to advice.json."
+    },
+    {
+      "name": "zenodo-caries-photos",
+      "kind": "yolo_boxes",
+      "root": "external-datasets/zenodo-caries/extracted/Benchmarking Dataset",
+      "label": "caries",
+      "licence": "CC BY 4.0 (credit the authors)",
+      "url": "https://zenodo.org/records/14827784",
+      "max_per_class": 500,
+      "enabled": true
+    },
+    {
+      "name": "mio-healthy",
+      "kind": "single_label",
+      "root": "external-datasets/mio-intraoral/extracted/SANO",
+      "label": "healthy",
+      "licence": "CC BY 4.0 (credit the authors)",
+      "url": "https://zenodo.org/records/21140854",
+      "enabled": true,
+      "notes": "Healthy gingiva photos, one camera (Canon EOS R50). Same camera as mio-gingivitis, so healthy and gingivitis share a photo style. One photo per subject (file names are subject numbers), so duplicate grouping is off: the hash cannot separate front-on bite photos of different people.",
+      "dedupe": false
+    },
+    {
+      "name": "mio-gingivitis",
+      "kind": "single_label",
+      "root": "external-datasets/mio-intraoral/extracted/GINGIVITIS",
+      "label": "gingivitis",
+      "licence": "CC BY 4.0 (credit the authors)",
+      "url": "https://zenodo.org/records/21140854",
+      "enabled": true,
+      "dedupe": false,
+      "notes": "One photo per subject (file names are subject numbers), so duplicate grouping is off: the hash cannot separate front-on bite photos of different people."
+    },
+    {
+      "name": "mendeley-gingivitis",
+      "kind": "single_label",
+      "root": "external-datasets/mendeley-gingivitis/extracted/Dataset",
+      "label": "gingivitis",
+      "licence": "CC BY 4.0 (credit the authors)",
+      "url": "https://data.mendeley.com/datasets/3253gj88rr/1",
+      "max_per_class": 800,
+      "enabled": true,
+      "notes": "Periodontist-labelled gingivitis photos with captions."
+    },
+    {
+      "name": "synthetic-non-tooth",
+      "kind": "single_label",
+      "root": "external-datasets/synthetic-non-tooth",
+      "label": "not_a_teeth_photo",
+      "licence": "made for this project (scripts/make_non_tooth.py), no third-party rights",
+      "url": "scripts/make_non_tooth.py",
+      "enabled": true,
+      "notes": "Charts, patterns, screens, noise: the kinds of picture the model once answered with a confident finding."
+    },
+    {
+      "name": "oxford-pets",
+      "kind": "single_label",
+      "root": "external-datasets/oxford-pets/extracted",
+      "label": "not_a_teeth_photo",
+      "licence": "CC BY-SA 4.0 (credit the authors, share alike)",
+      "url": "https://www.robots.ox.ac.uk/~vgg/data/pets/",
+      "max_per_class": 600,
+      "enabled": true,
+      "notes": "Real photos of cats and dogs, a stand-in for everyday non-tooth photos."
+    }
+  ]
+}

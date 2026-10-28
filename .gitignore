@@ -29,3 +29,6 @@ ml/artifacts/active_model.json
 ANN data/
 docs/screenshots/
 .vscode/
+
+# extra training datasets (large, third-party)
+external-datasets/

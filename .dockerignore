@@ -19,3 +19,5 @@ ml/manifests
 ml/reports
 ml/artifacts/versions
 ml/artifacts/active_model.json
+
+external-datasets/

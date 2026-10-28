@@ -1,0 +1,21 @@
+{
+  "_status": "APPROVED by a dentist (reported by the project owner on 2026-10-28) and moved into backend/app/content/advice.json. Kept here only as a record; the live copy is advice.json.",
+  "hypodontia": {
+    "display_name": "Possible signs of missing teeth",
+    "urgency": "routine",
+    "summary": "Some teeth may be missing or may not have grown in. A dentist can check whether this is expected for your age and talk through options.",
+    "sections": {
+      "about": "Sometimes one or more teeth never form (this is called hypodontia) or are lost later on. In children, a baby tooth can also still be waiting to come through. A photo cannot tell which of these it is, or whether a tooth is hidden under the gum.",
+      "at_home": [
+        "Brush twice a day with a soft brush and fluoride toothpaste, including the teeth next to any gap.",
+        "Clean between your teeth every day, as gaps can trap food.",
+        "Keep your regular check-ups so the gap and neighbouring teeth can be watched over time."
+      ],
+      "avoid": [
+        "Pulling or pushing on loose baby teeth.",
+        "Putting off a check-up for a child whose teeth seem late to arrive."
+      ],
+      "see_dentist": "Mention it at your next check-up so a dentist can check, for example with an X-ray, whether a tooth is missing or still to come. Go sooner if there is pain, swelling, or a tooth is lost after an injury."
+    }
+  }
+}

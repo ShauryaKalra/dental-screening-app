@@ -24,13 +24,14 @@ from backend.app.storage import Storage
 from ml.data import (
     GROUP_T,
     LEAK_T,
-    clean_group_ids,
     group_split,
-    leak_mask,
+    grouped_by_source,
+    leak_mask_by_source,
     load_files,
     prepare_bytes,
     scan_dataset,
 )
+from ml.datasets import DEFAULT_CONFIG, load_config, scan_sources
 from ml.labels import merged_classes, trainable_labels
 from ml.model import MobileNetClassifier
 from ml.preprocess import MEAN, STD
@@ -85,7 +86,11 @@ def expand_head(state: dict, old_classes: list[str], new_classes: list[str]) -> 
     return model
 
 
-def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False, group_t: int = GROUP_T, leak_t: int = LEAK_T):
+LOOK_ALIKE_PAIR = {"calculus", "gingivitis"}      # the two findings that genuinely share photos (tartar with inflamed gums)
+
+
+def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False, group_t: int = GROUP_T, leak_t: int = LEAK_T,
+                  keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None, no_dedupe: set[str] | None = None):
     """The original dataset with the corrected cleaning protocol. Returns pixels and labels for train, val and test, plus "stats".
 
     1. Copies of the same picture are grouped tightly (group_t bits), so look-alike photos are never chained into one blob.
@@ -94,23 +99,42 @@ def load_original(data_root: Path, img: int, seed: int, with_paths: bool = False
     4. Whole groups are split into train, validation and test, keeping each class's share.
     5. Anything in train or validation within leak_t bits of a held-out image is removed from training, so no look-alike of a
        held-out image is ever trained on. This replaces merging with a loose threshold, which is what swallowed 17% of the data.
+    With keep_look_alike_pairs, a dropped group whose members are filed only as calculus and gingivitis is added back to TRAIN
+    (never validation or test) under each of its filed labels, after the same look-alike check against held-out images. The model then
+    learns that such a picture is about half one and half the other, instead of never seeing these pictures at all.
     With with_paths, also returns the file path of every image per split (how a held-out sample is drawn without touching training)."""
-    rows = scan_dataset(data_root)
+    tagged = tagged_rows if tagged_rows is not None else [(p, c, "original") for p, c in scan_dataset(data_root)]
+    rows = [(p, c) for p, c, _ in tagged]
     ok, arr, H = load_files([p for p, _ in rows], img)
     labels = np.array([str(rows[i][1]) for i in ok])
-    gid, conflict = clean_group_ids(H, labels, group_t)
+    source = np.array([tagged[i][2] for i in ok])
+    no_dedupe = no_dedupe or set()
+    gid, conflict = grouped_by_source(H, labels, source, no_dedupe, group_t)
     keep = np.where(~conflict)[0]
     sp = group_split(labels[keep], gid[keep], 0.15, 0.15, seed)
     tr, va, te = (keep[sp[k]] for k in ("train", "val", "test"))
-    va_leak = leak_mask(H, va, te, leak_t)
+    va_leak = leak_mask_by_source(H, va, te, source, no_dedupe, leak_t)
     va = va[~va_leak]
-    tr_leak = leak_mask(H, tr, np.concatenate([va, te]), leak_t)
+    tr_leak = leak_mask_by_source(H, tr, np.concatenate([va, te]), source, no_dedupe, leak_t)
     tr = tr[~tr_leak]
-    stats = {"raw_images": len(labels), "dropped_as_label_conflict": int(conflict.sum()), "kept_images": len(keep),
+    pairs_added = 0
+    if keep_look_alike_pairs:
+        pair = np.zeros(len(labels), dtype=bool)
+        for g in np.unique(gid[conflict]):
+            members = gid == g
+            if set(labels[members]) <= LOOK_ALIKE_PAIR:
+                pair |= members
+        pair_idx = np.where(pair)[0]
+        pair_idx = pair_idx[~leak_mask_by_source(H, pair_idx, np.concatenate([va, te]), source, no_dedupe, leak_t)]
+        pairs_added = len(pair_idx)
+        tr = np.concatenate([tr, pair_idx])
+    stats = {"look_alike_pair_images_added_to_train": pairs_added, "raw_images": len(labels), "dropped_as_label_conflict": int(conflict.sum()), "kept_images": len(keep),
              "dropped_as_look_alikes_of_held_out": {"train": int(tr_leak.sum()), "val": int(va_leak.sum())},
              "distinct_groups_per_class": {str(c): len(np.unique(gid[keep][labels[keep] == c])) for c in sorted(set(labels))},
              "images_per_split": {k: {str(c): int((labels[v] == c).sum()) for c in sorted(set(labels))} for k, v in (("train", tr), ("val", va), ("test", te))}}
     out = {k: (arr[v], labels[v]) for k, v in (("train", tr), ("val", va), ("test", te))}
+    out["sources"] = {k: source[v] for k, v in (("train", tr), ("val", va), ("test", te))}
+    stats["images_per_dataset"] = {k: {str(n): int((source[v] == n).sum()) for n in sorted(set(source))} for k, v in (("train", tr), ("val", va), ("test", te))}
     out["stats"] = stats
     if with_paths:
         out["paths"] = {k: [rows[ok[i]][0] for i in v] for k, v in (("train", tr), ("val", va), ("test", te))}
@@ -211,6 +235,19 @@ def calibration(logits: np.ndarray, y: np.ndarray, t: float = 1.0) -> dict:
             "mean_confidence_when_wrong": round(float(conf[~hit].mean()), 4) if (~hit).any() else None}
 
 
+def per_source_report(logits: np.ndarray, y: np.ndarray, source: np.ndarray, classes: list[str]) -> dict:
+    """Scores each dataset's own held-out photos separately: accuracy, recall for the classes it has, and how its photos were answered."""
+    pred, out = logits.argmax(1), {}
+    for name in sorted(set(source.tolist())):
+        m = source == name
+        if not m.any():
+            continue
+        out[name] = {"n": int(m.sum()), "accuracy": round(float((pred[m] == y[m]).mean()), 4),
+                     "recall": {classes[c]: round(float((pred[m & (y == c)] == c).mean()), 4) for c in sorted(set(y[m].tolist()))},
+                     "answered_as": {classes[c]: round(float((pred[m] == c).mean()), 4) for c in range(len(classes))}}
+    return out
+
+
 def evaluation_report(logits: np.ndarray, y: np.ndarray, classes: list[str], t: float = 1.0) -> dict:
     """Per-class precision, recall and F1, macro-F1, accuracy, confusion matrix and calibration."""
     pred = logits.argmax(1) if len(y) else np.array([], dtype=int)
@@ -247,7 +284,9 @@ def _fit(model, train_dl, val_dl, criterion, dev, params, epochs: int, lr: float
 
 def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, data_root: Path, base_ckpt: Path | None, base_version: str,
             epochs: int = 8, lr: float = 1e-4, batch: int = 32, patience: int = 4, seed: int = 42, dev: torch.device | None = None,
-            *, init: str = "champion", head_epochs: int = 0, head_lr: float = 1e-3, pretrained: bool = True, img_size: int = 224) -> str:
+            *, init: str = "champion", head_epochs: int = 0, head_lr: float = 1e-3, pretrained: bool = True, img_size: int = 224,
+            keep_look_alike_pairs: bool = False, tagged_rows: list[tuple[str, str, str]] | None = None, datasets_summary: dict | None = None,
+            no_dedupe: set[str] | None = None) -> str:
     """Trains one challenger and registers it. Returns its version id.
 
     init="champion": fine-tune from base_ckpt (the default). init="imagenet": start from ImageNet weights with a fresh head and
@@ -262,7 +301,7 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
         old_classes, img = list(ck["classes"]), int(ck["img_size"])
     else:
         ck, old_classes, img = None, [], img_size
-    orig = load_original(Path(data_root), img, seed)
+    orig = load_original(Path(data_root or "."), img, seed, keep_look_alike_pairs=keep_look_alike_pairs, tagged_rows=tagged_rows, no_dedupe=no_dedupe)
     empty = (np.empty((0, img, img, 3), np.uint8), np.array([], dtype=str))
     new, used_ids = load_manifest_images(session, storage, manifest, img) if manifest else ({"train": empty, "val": empty}, {"train": [], "val": []})
     labels_used = {str(x) for x in (*orig["train"][1], *orig["val"][1], *orig["test"][1], *new["train"][1], *new["val"][1])}   # plain str: numpy strings do not survive a safe torch.load
@@ -303,7 +342,8 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
     if len(orig["test"][1]):
         test_logits = predict_logits(model, orig["test"][0], dev)
         ytest = enc(orig["test"][1])
-        test_report = {**evaluation_report(test_logits, ytest, classes, temperature), "calibration_before": calibration(test_logits, ytest, 1.0)}
+        test_report = {**evaluation_report(test_logits, ytest, classes, temperature), "calibration_before": calibration(test_logits, ytest, 1.0),
+                       "per_source": per_source_report(test_logits, ytest, orig["sources"]["test"], classes)}
 
     stamp = datetime.now(UTC).strftime("%Y%m%d")
     mid = manifest["id"] if manifest else "none"
@@ -319,7 +359,7 @@ def retrain(session: Session, storage: Storage, cfg: Settings, manifest: dict, d
     meta = {"version": vid, "base_version": base_version, "init": init, "manifest_id": mid, "seed": seed, "epochs_run": len(history), "lr": lr,
             "head_epochs": head_epochs, "classes": classes, "added_classes": sorted(set(classes) - set(old_classes)) if init == "champion" else [],
             "created_at": utcnow().isoformat(), "kept_photo_ids": ids, "original_counts": {k: len(orig[k][1]) for k in ("train", "val", "test")},
-            "data_protocol": orig["stats"], "kept_photo_counts": {k: len(v) for k, v in ids.items()}, "temperature": temperature,
+            "data_protocol": orig["stats"], "datasets": datasets_summary, "kept_photo_counts": {k: len(v) for k, v in ids.items()}, "temperature": temperature,
             "best_val_macro_f1": round(best_f1, 4), "original_test_macro_f1": None if test_report is None else test_report["macro_f1"],
             "test_report": test_report, "history": history, "seconds": round(time.time() - t0)}
     torch.save({"state_dict": best, "classes": classes, "img_size": img, "temperature": temperature, "meta": meta}, out / "model.pt")
@@ -361,15 +401,25 @@ if __name__ == "__main__":
     from ml.registry import champion, ensure_baseline
 
     ap = argparse.ArgumentParser(description="Train a challenger. It is never promoted automatically.")
-    ap.add_argument("--data-root", type=Path, required=True, help="the original oral-diseases dataset folder")
+    ap.add_argument("--data-root", type=Path, help="the original oral-diseases dataset folder (one dataset)")
+    ap.add_argument("--datasets", type=Path, nargs="?", const=DEFAULT_CONFIG, help="train on the datasets listed in a config file instead (default ml/datasets.json)")
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--from-imagenet", action="store_true", help="train from ImageNet weights in two stages instead of fine-tuning the champion")
     ap.add_argument("--head-epochs", type=int, default=0, help="stage one with the backbone frozen (the notebook used 5)")
+    ap.add_argument("--keep-look-alike-pairs", action="store_true", help="train on pictures filed as both calculus and gingivitis (train split only)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--if-due", action="store_true", help="exit quietly unless enough new photos or a month has passed")
     ap.add_argument("--no-gate", action="store_true", help="skip scoring the challenger on the golden set")
     a = ap.parse_args()
+    if bool(a.data_root) == bool(a.datasets):
+        ap.error("give exactly one of --data-root or --datasets")
+    tagged, summary, no_dedupe = None, None, set()
+    if a.datasets:
+        sources = load_config(a.datasets)
+        no_dedupe = {x.name for x in sources if x.enabled and not x.dedupe}
+        tagged, summary = scan_sources(sources, a.seed)
+        print(json.dumps(summary, indent=1))
     cfg = Settings()
     migrate(cfg.database_url)
     store = make_storage(cfg.storage_backend, cfg.storage_dir, cfg.s3_bucket, cfg.s3_endpoint_url, cfg.s3_region, cfg.s3_kms_key_id)
@@ -383,9 +433,9 @@ if __name__ == "__main__":
             raise SystemExit(0)
         man = build_manifest.build_manifest(s, store, trainable, seed=a.seed)
         if a.from_imagenet:
-            vid = retrain(s, store, cfg, man, a.data_root, None, "imagenet", a.epochs, a.lr, patience=6, seed=a.seed, init="imagenet", head_epochs=a.head_epochs)
+            vid = retrain(s, store, cfg, man, a.data_root, None, "imagenet", a.epochs, a.lr, patience=6, seed=a.seed, init="imagenet", head_epochs=a.head_epochs, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary, no_dedupe=no_dedupe)
         else:
-            vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed)
+            vid = retrain(s, store, cfg, man, a.data_root, Path(champ.artifact_path), champ.id, a.epochs, a.lr, seed=a.seed, keep_look_alike_pairs=a.keep_look_alike_pairs, tagged_rows=tagged, datasets_summary=summary, no_dedupe=no_dedupe)
         print(f"challenger {vid} trained on manifest {man['id']} ({len(man['items'])} kept photos)")
         if not a.no_gate:
             d = gate.run_gate(s, vid, Path(champ.artifact_path), champ.id, max_recall_drop=cfg.gate_max_recall_drop)

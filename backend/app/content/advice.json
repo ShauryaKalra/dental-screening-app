@@ -119,12 +119,30 @@
         ],
         "see_dentist": "Keep up regular check-ups. See a dentist sooner if there is pain, bleeding gums, a sore that does not heal, or anything that looks or feels wrong."
       }
+    },
+    "hypodontia": {
+      "display_name": "Possible signs of missing teeth",
+      "urgency": "routine",
+      "summary": "Some teeth may be missing or may not have grown in. A dentist can check whether this is expected for your age and talk through options.",
+      "sections": {
+        "about": "Sometimes one or more teeth never form (this is called hypodontia) or are lost later on. In children, a baby tooth can also still be waiting to come through. A photo cannot tell which of these it is, or whether a tooth is hidden under the gum.",
+        "at_home": [
+          "Brush twice a day with a soft brush and fluoride toothpaste, including the teeth next to any gap.",
+          "Clean between your teeth every day, as gaps can trap food.",
+          "Keep your regular check-ups so the gap and neighbouring teeth can be watched over time."
+        ],
+        "avoid": [
+          "Pulling or pushing on loose baby teeth.",
+          "Putting off a check-up for a child whose teeth seem late to arrive."
+        ],
+        "see_dentist": "Mention it at your next check-up so a dentist can check, for example with an X-ray, whether a tooth is missing or still to come. Go sooner if there is pain, swelling, or a tooth is lost after an injury."
+      }
     }
   },
   "_review": {
     "scope": "care advice wording",
     "reviewer": "[[PLACEHOLDER: name of the dentist who approved the advice wording]]",
-    "date": "2026-10-21",
-    "sha256": "014501c20eccbce747bf2acc0eff9406225b8ddb13c14c3f4d32602eccba0828"
+    "date": "2026-10-28",
+    "sha256": "f8f60c1511c0a30cfac0dc72b4d19c84a381957f2a448a0278e3fe49149e629a"
   }
 }

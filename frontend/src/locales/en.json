@@ -95,6 +95,7 @@
     "discoloration": "Tooth discoloration",
     "gingivitis": "Gum inflammation",
     "ulcer": "Mouth ulcer",
+    "hypodontia": "Missing teeth",
     "healthy": "No clear signs found",
     "not_a_teeth_photo": "Not a photo of teeth"
   },
