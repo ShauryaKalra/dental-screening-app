@@ -4,20 +4,20 @@ import { AlertIcon, CheckIcon, ClockIcon } from "./Icons";
 
 // Words and icon shape carry the meaning; colour only reinforces it, so it reads without colour vision.
 const look: Record<Urgency, { cls: string; Icon: () => JSX.Element }> = {
-  routine: { cls: "border-ink bg-sage text-ink", Icon: CheckIcon },
-  soon: { cls: "border-ink bg-gum text-ink", Icon: ClockIcon },
-  urgent: { cls: "border-persimmon bg-persimmon text-enamel", Icon: AlertIcon },
+  routine: { cls: "border-ok/60 bg-ok/10 text-ok", Icon: CheckIcon },
+  soon: { cls: "border-warn/60 bg-warn/10 text-warn", Icon: ClockIcon },
+  urgent: { cls: "border-alert bg-alert/15 text-alert", Icon: AlertIcon },
 };
 
 export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
   const { t } = useTranslation();
   const { cls, Icon } = look[urgency];
   return (
-    <div className={`flex items-center gap-3 rounded border px-4 py-3 ${cls}`}>
+    <div className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${cls}`}>
       <Icon />
       <div>
         <p className="font-semibold">{t(`urgency.${urgency}`)}</p>
-        <p className="text-sm">{t(`urgency.${urgency}Hint`)}</p>
+        <p className="text-sm text-fg">{t(`urgency.${urgency}Hint`)}</p>
       </div>
     </div>
   );

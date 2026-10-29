@@ -74,7 +74,7 @@ def test_blurry_rejected(client):
 
 def test_dark_and_small_rejected(client):
     assert "too_dark" in [i["code"] for i in post(client, make_jpeg(brightness=0.1)).json()["quality"]["issues"]]
-    assert "too_small" in [i["code"] for i in post(client, make_jpeg((150, 150))).json()["quality"]["issues"]]
+    assert "too_small" in [i["code"] for i in post(client, make_jpeg((100, 100))).json()["quality"]["issues"]]
 
 
 def test_inconclusive(strict_client):

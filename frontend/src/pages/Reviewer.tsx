@@ -32,10 +32,10 @@ export default function Reviewer() {
         {me.isLoading && <p role="status">{t("reviewer.loading")}</p>}
         {kind === "reviewer_disabled" && <p className="font-semibold">{t("reviewer.disabled")}</p>}
         {kind === "not_signed_in" && <Login />}
-        {me.isError && kind !== "not_signed_in" && kind !== "reviewer_disabled" && <p role="alert" className="font-semibold text-persimmon">{t("reviewer.loadError")}</p>}
+        {me.isError && kind !== "not_signed_in" && kind !== "reviewer_disabled" && <p role="alert" className="font-semibold text-alert">{t("reviewer.loadError")}</p>}
         {me.data && (
           <>
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-rule pb-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
               <p>{t("reviewer.signedInAs", { name: me.data.name })} <span className="label ml-2">{t("reviewer.required", { n: me.data.reviewers_required })}</span></p>
               <Button variant="ghost" onClick={() => logout.mutate()}>{t("reviewer.logout")}</Button>
             </div>
@@ -59,16 +59,16 @@ function Login() {
     <form onSubmit={(e) => { e.preventDefault(); login.mutate(); }} className="max-w-sm space-y-4">
       <div className="space-y-1">
         <label htmlFor="rname" className="font-semibold">{t("reviewer.name")}</label>
-        <input id="rname" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="username" className="min-h-12 w-full rounded border border-ink bg-enamel px-3" />
+        <input id="rname" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="username" className="min-h-12 w-full rounded border border-edge bg-panel px-3 text-fg" />
         <p className="text-sm text-muted">{t("reviewer.nameHint")}</p>
       </div>
       <div className="space-y-1">
         <label htmlFor="rpass" className="font-semibold">{t("reviewer.password")}</label>
-        <input id="rpass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className="min-h-12 w-full rounded border border-ink bg-enamel px-3" />
+        <input id="rpass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className="min-h-12 w-full rounded border border-edge bg-panel px-3 text-fg" />
       </div>
       <Button type="submit" disabled={login.isPending || name.trim().length < 2 || !password}>{t("reviewer.signIn")}</Button>
       <div role="status" aria-live="polite">
-        {err && <p className="font-semibold text-persimmon">{t(err === "rate_limited" ? "reviewer.rateLimited" : err === "not_signed_in" ? "reviewer.wrongPassword" : "reviewer.loadError")}</p>}
+        {err && <p className="font-semibold text-alert">{t(err === "rate_limited" ? "reviewer.rateLimited" : err === "not_signed_in" ? "reviewer.wrongPassword" : "reviewer.loadError")}</p>}
       </div>
     </form>
   );
@@ -89,18 +89,18 @@ function Queue({ labels }: { labels: string[] }) {
 
   return (
     <section aria-labelledby="rq" className="space-y-5">
-      <SectionHead n="01" title={t("reviewer.queueTitle")} id="rq" />
+      <SectionHead title={t("reviewer.queueTitle")} id="rq" />
       {queue.isLoading && <p role="status">{t("reviewer.loading")}</p>}
-      {queue.isError && <p role="alert" className="font-semibold text-persimmon">{t("reviewer.loadError")}</p>}
+      {queue.isError && <p role="alert" className="font-semibold text-alert">{t("reviewer.loadError")}</p>}
       {queue.data && !item && <p className="font-semibold">{t("reviewer.empty")}</p>}
       {queue.data && item && (
         <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
           <figure className="space-y-2">
-            <div className="border border-ink bg-enamel p-2"><img src={reviewer.photoUrl(item.id)} alt={t("reviewer.photoAlt")} className="block w-full" /></div>
+            <div className="border border-edge bg-panel p-2"><img src={reviewer.photoUrl(item.id)} alt={t("reviewer.photoAlt")} className="block w-full" /></div>
             <figcaption className="label">{t("reviewer.remaining", { count: queue.data.remaining })}</figcaption>
           </figure>
           <form onSubmit={(e) => { e.preventDefault(); if (label) submit.mutate(); }} className="space-y-5">
-            <div className="space-y-2 border border-rule bg-enamel p-4 text-sm">
+            <div className="space-y-2 border border-line bg-panel p-4 text-sm">
               <p className="label">{t("reviewer.modelSaid")}</p>
               {item.predictions.length === 0 ? <p>{t("reviewer.noPrediction", { outcome: t(`reviewer.outcome.${item.outcome}`, { defaultValue: item.outcome }) })}</p> : (
                 <ul>{item.predictions.map((p) => <li key={p.label} className="flex justify-between"><span>{name(p.label)}</span><span className="font-mono">{Math.round(p.confidence * 100)}%</span></li>)}</ul>
@@ -112,8 +112,8 @@ function Queue({ labels }: { labels: string[] }) {
               <legend className="mb-2 font-semibold">{t("reviewer.yourLabel")}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {labels.map((l) => (
-                  <label key={l} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded border border-ink px-3 py-2 ${label === l ? "bg-sage" : "bg-enamel"}`}>
-                    <input type="radio" name="label" value={l} checked={label === l} onChange={() => setLabel(l)} className="h-5 w-5 accent-ink" />
+                  <label key={l} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 ${label === l ? "border-accent bg-accent/10" : "border-line bg-panel"}`}>
+                    <input type="radio" name="label" value={l} checked={label === l} onChange={() => setLabel(l)} className="h-5 w-5 accent-accent" />
                     <span>{name(l)}</span>
                   </label>
                 ))}
@@ -121,11 +121,11 @@ function Queue({ labels }: { labels: string[] }) {
             </fieldset>
             <div className="space-y-1">
               <label htmlFor="note" className="font-semibold">{t("reviewer.note")}</label>
-              <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded border border-ink bg-enamel p-3" />
+              <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded border border-edge bg-panel p-3" />
               <p className="text-sm text-muted">{note.length}/500</p>
             </div>
             <Button type="submit" disabled={!label || submit.isPending}>{t("reviewer.submit")}</Button>
-            {submit.isError && <p role="alert" className="font-semibold text-persimmon">{t("reviewer.saveError")}</p>}
+            {submit.isError && <p role="alert" className="font-semibold text-alert">{t("reviewer.saveError")}</p>}
           </form>
         </div>
       )}
@@ -140,24 +140,24 @@ function Overview() {
   const { contributions: c, monitor, trained_on_since_deleted: stale } = ov.data;
   return (
     <section aria-labelledby="ro" className="space-y-4">
-      <SectionHead n="02" title={t("reviewer.overviewTitle")} id="ro" />
+      <SectionHead title={t("reviewer.overviewTitle")} id="ro" />
       <p className="font-mono text-sm">{t("reviewer.counts", { pending: c.pending, reviewed: c.reviewed, rejected: c.rejected })}</p>
       <p>{t("reviewer.serving")} <span className="font-mono">{ov.data.model_version}</span></p>
       <div className="space-y-2">
         <h3 className="label">{t("reviewer.drift")}</h3>
         {Object.keys(monitor).length === 0 && <p className="text-sm text-muted">{t("reviewer.noTraffic")}</p>}
         {Object.entries(monitor).map(([v, d]) => (
-          <div key={v} className="border border-rule bg-enamel p-3 text-sm">
+          <div key={v} className="border border-line bg-panel p-3 text-sm">
             <p className="font-mono">{v}</p>
             {!d.enough_data ? <p className="text-muted">{t("reviewer.notEnough", { recent: d.recent.total, reference: d.reference.total })}</p>
               : d.flags.length === 0 ? <p>{t("reviewer.steady")}</p>
-              : <ul className="list-disc pl-5 font-semibold text-persimmon">{d.flags.map((f) => <li key={f.kind}>{f.detail}</li>)}</ul>}
+              : <ul className="list-disc pl-5 font-semibold text-alert">{d.flags.map((f) => <li key={f.kind}>{f.detail}</li>)}</ul>}
           </div>
         ))}
       </div>
       {stale.length > 0 && (
-        <div role="note" className="border-2 border-persimmon bg-enamel p-3 text-sm">
-          <p className="font-semibold text-persimmon">{t("reviewer.stale")}</p>
+        <div role="note" className="border-2 border-alert bg-panel p-3 text-sm">
+          <p className="font-semibold text-alert">{t("reviewer.stale")}</p>
           <ul className="list-disc pl-5">{stale.map((s) => <li key={s.version}>{t("reviewer.staleItem", { version: s.version, status: s.status, count: s.deleted_photos_in_training })}</li>)}</ul>
         </div>
       )}

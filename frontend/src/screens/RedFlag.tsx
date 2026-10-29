@@ -7,9 +7,9 @@ export default function RedFlag({ onAnswer }: { onAnswer: (v: boolean | null) =>
   const ref = useFocusHeading<HTMLHeadingElement>();
   const [choice, setChoice] = useState<boolean | null>(null);
   const opt = (value: boolean, label: string) => (
-    <label className={`flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded border border-ink px-4 py-3 ${choice === value ? "bg-sage" : "bg-enamel"}`}>
-      <input type="radio" name="redflag" checked={choice === value} onChange={() => setChoice(value)} className="h-5 w-5 accent-ink" />
-      <span className="font-semibold">{label}</span>
+    <label className={`flex min-h-16 flex-1 cursor-pointer items-center gap-3 rounded-lg border px-5 py-4 ${choice === value ? (value ? "border-alert bg-alert/10" : "border-accent bg-accent/10") : "border-line bg-panel hover:border-edge"}`}>
+      <input type="radio" name="redflag" checked={choice === value} onChange={() => setChoice(value)} className="h-5 w-5 accent-accent" />
+      <span className="text-lg font-semibold">{label}</span>
     </label>
   );
   return (

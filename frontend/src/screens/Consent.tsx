@@ -37,7 +37,7 @@ export default function Consent({ initial, onAgree }: { initial: (ConsentState &
         <Check id="c-aid" checked={c.screeningAid} onChange={set("screeningAid")}>{t("consent.screeningAid")}</Check>
         <Check id="c-analysed" checked={c.analysed} onChange={set("analysed")}>{t("consent.analysed")}</Check>
       </fieldset>
-      <hr className="border-rule" />
+      <hr className="border-line" />
       <fieldset className="space-y-3">
         <legend className="label mb-4">{t("consent.optional")}</legend>
         <Check id="c-contribute" checked={c.contribute} onChange={set("contribute")} hint={t("consent.contributeHint")}>{t("consent.contribute")}</Check>
@@ -45,14 +45,14 @@ export default function Consent({ initial, onAgree }: { initial: (ConsentState &
       <p className="text-sm text-muted">{t("consent.location")}</p>
       <p className="text-sm">
         {t("consent.readPolicy")}{" "}
-        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{t("consent.policyLink")}</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-4">{t("consent.policyLink")}</a>
         {version.data && <span className="label ml-2">{t("consent.version", { version: version.data })}</span>}
       </p>
       <div className="space-y-2">
         <Button onClick={() => void agree()} disabled={!ready || saving} className="w-full sm:w-auto">{t("consent.agree")}</Button>
         {!ready && !version.isError && <p className="text-sm text-muted" role="status">{t("consent.needAll")}</p>}
-        {version.isError && <p className="font-semibold text-persimmon" role="alert">{t("consent.versionError")}</p>}
-        {failed && <p className="font-semibold text-persimmon" role="alert">{t("consent.saveError")}</p>}
+        {version.isError && <p className="font-semibold text-alert" role="alert">{t("consent.versionError")}</p>}
+        {failed && <p className="font-semibold text-alert" role="alert">{t("consent.saveError")}</p>}
       </div>
     </Screen>
   );

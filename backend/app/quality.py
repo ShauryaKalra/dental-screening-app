@@ -9,7 +9,7 @@ ANALYSIS_SIDE = 512     # blur is measured at a fixed size so the score does not
 
 @dataclass(frozen=True)
 class Thresholds:
-    min_side: int = 224
+    min_side: int = 128
     blur_min: float = 40.0         # variance of the Laplacian below this -> too blurry
     dark_max: float = 50.0         # mean grey level (0-255) below this -> too dark
     bright_min: float = 215.0      # mean grey level above this -> too bright
