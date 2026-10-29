@@ -27,7 +27,7 @@ class Settings:
     min_confidence: float = field(default_factory=lambda: _f("MIN_CONFIDENCE", 0.60))
     min_margin: float = field(default_factory=lambda: _f("MIN_MARGIN", 0.15))
     quality: Thresholds = field(default_factory=lambda: Thresholds(
-        min_side=int(_f("QUALITY_MIN_SIDE", 224)), blur_min=_f("QUALITY_BLUR_MIN", 40.0),
+        min_side=int(_f("QUALITY_MIN_SIDE", 128)), blur_min=_f("QUALITY_BLUR_MIN", 40.0),
         dark_max=_f("QUALITY_DARK_MAX", 50.0), bright_min=_f("QUALITY_BRIGHT_MIN", 215.0)))
     allowed_origins: tuple[str, ...] = field(default_factory=lambda: tuple(
         o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()))
