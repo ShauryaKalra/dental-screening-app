@@ -25,7 +25,7 @@ npm test && npm run build
 
 To open it on a phone on the same Wi-Fi: `npm run dev -- --host`, then use `http://<computer-ip>:5173`. Note that some phone browsers only allow camera capture on HTTPS pages; gallery upload always works.
 
-Configuration (environment variables): `MODEL_PATH`, `MODEL_VERSION`, `MIN_CONFIDENCE` (0.60), `MIN_MARGIN` (0.15), `QUALITY_MIN_SIDE` (224), `QUALITY_BLUR_MIN` (40), `QUALITY_DARK_MAX` (50), `QUALITY_BRIGHT_MIN` (215), `ALLOWED_ORIGINS` (`http://localhost:5173`), `MAX_UPLOAD_BYTES` (8 MB), `RATE_LIMIT_PER_MIN` (20). Frontend: `VITE_API_BASE`.
+Configuration (environment variables): `MODEL_PATH`, `MODEL_VERSION`, `MIN_CONFIDENCE` (0.60), `MIN_MARGIN` (0.15), `QUALITY_MIN_SIDE` (128), `QUALITY_BLUR_MIN` (40), `QUALITY_DARK_MAX` (50), `QUALITY_BRIGHT_MIN` (215), `ALLOWED_ORIGINS` (`http://localhost:5173`), `MAX_UPLOAD_BYTES` (8 MB), `RATE_LIMIT_PER_MIN` (20). Frontend: `VITE_API_BASE`.
 
 ## Privacy, consent and kept photos (phase 4)
 By default nothing about a visit is stored. A photo is decoded from memory and discarded, starlette's upload spool is raised above the size cap so nothing rolls to a temp file, and logs hold only request id, status, latency and model version.
