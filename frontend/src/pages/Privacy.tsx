@@ -12,7 +12,7 @@ export function WithBlanks({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\[\[PLACEHOLDER:[^\]]*\]\])/).map((part, i) =>
-        part.startsWith("[[PLACEHOLDER") ? <mark key={i} className="bg-gum px-1 text-ink">{part}</mark> : <Fragment key={i}>{part}</Fragment>)}
+        part.startsWith("[[PLACEHOLDER") ? <mark key={i} className="bg-warn px-1 text-on-accent">{part}</mark> : <Fragment key={i}>{part}</Fragment>)}
     </>
   );
 }
@@ -25,13 +25,13 @@ export default function Privacy() {
   return (
     <div className="pt-8 lg:pt-10">
       <Screen title={t("title")} headingRef={ref} wide>
-        <div role="note" className="flex max-w-[40rem] gap-3 border-2 border-persimmon bg-enamel p-4">
-          <span className="mt-0.5 shrink-0 text-persimmon"><AlertIcon /></span>
-          <p className="font-semibold text-persimmon">{t("draft")}</p>
+        <div role="note" className="flex max-w-[40rem] gap-3 rounded-lg border border-alert bg-alert/10 p-4">
+          <span className="mt-0.5 shrink-0 text-alert"><AlertIcon /></span>
+          <p className="font-semibold text-alert">{t("draft")}</p>
         </div>
         <div className="max-w-[40rem] space-y-8">
           <p className="font-display text-xl leading-snug"><WithBlanks text={t("intro")} /></p>
-          <ul className="space-y-1 border-y border-rule py-4 text-sm">
+          <ul className="space-y-1 border-y border-line py-4 text-sm">
             <li><span className="label mr-2">{t("meta.version")}</span><span className="font-mono">{version.data ?? "..."}</span></li>
             <li><WithBlanks text={t("meta.effective")} /></li>
             <li><WithBlanks text={t("meta.responsible")} /></li>
@@ -39,7 +39,7 @@ export default function Privacy() {
           </ul>
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="space-y-3">
-              <div className="flex items-baseline gap-3 border-t border-ink pt-3">
+              <div className="flex items-baseline gap-3 border-t border-line pt-4">
                 <span className="label">{String(i + 1).padStart(2, "0")}</span>
                 <h2 id={`${s.id}-h`} className="text-2xl">{s.heading}</h2>
               </div>

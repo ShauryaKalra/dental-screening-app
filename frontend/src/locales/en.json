@@ -22,7 +22,19 @@
   "landing": {
     "title": "A careful look at your teeth.",
     "what": "Take a photo of your teeth. You get a general idea of what to watch for and how soon to see a dentist.",
-    "whatNot": "It is a screening aid. It is not a diagnosis, and it does not replace a dentist."
+    "whatNot": "It is a screening aid. It is not a diagnosis, and it does not replace a dentist.",
+    "howTitle": "How it works",
+    "how": [
+      { "title": "Take a photo", "body": "One clear picture of the teeth you are worried about." },
+      { "title": "Answer one question", "body": "It tells us whether anything needs attention sooner." },
+      { "title": "Read your result", "body": "Possible signs, how sure the model is, and dentists near you." }
+    ]
+  },
+  "steps": {
+    "agree": "Agree",
+    "photo": "Photo",
+    "question": "Question",
+    "result": "Result"
   },
   "capture": {
     "title": "Take a photo",
@@ -34,6 +46,11 @@
       "Photograph one area at a time"
     ],
     "camera": "Take a photo",
+    "cameraView": "Live camera view",
+    "cameraSnap": "Capture photo",
+    "cameraClose": "Close camera",
+    "cameraDenied": "The camera is blocked. Allow camera access for this site in your browser settings, or choose a photo from your files.",
+    "cameraNone": "No camera was found. Choose a photo from your files instead.",
     "upload": "Choose from gallery or files",
     "preparing": "Preparing your photo…",
     "previewTitle": "Check your photo",

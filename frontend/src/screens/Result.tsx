@@ -10,9 +10,9 @@ const List = ({ items }: { items: string[] }) => <ul className="list-disc space-
 
 function Fold({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-t border-rule py-3 first:border-t-0">
+    <details open={open} className="group border-t border-line py-3 first:border-t-0">
       <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between font-semibold">
-        {title}<span aria-hidden className="text-muted motion-safe:transition-transform group-open:rotate-180">⌄</span>
+        {title}<span aria-hidden className="text-accent motion-safe:transition-transform group-open:rotate-180">⌄</span>
       </summary>
       <div className="mt-2 space-y-2">{children}</div>
     </details>
@@ -38,16 +38,15 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
 
   // For "soon" and "urgent" the dentist finder comes straight after the finding, as its own boxed section.
   const prominent = res.urgency !== "routine";
-  const num = prominent ? { clinics: "02", advice: "03" } : { advice: "02", clinics: "03" };
 
   const adviceSection = (
   <section aria-labelledby="s2" className="space-y-4">
-    <SectionHead n={num.advice} title={t("result.adviceTitle")} id="s2" />
+    <SectionHead title={t("result.adviceTitle")} id="s2" />
     <p>{res.red_flag ? advice.summary : content("summary", advice.summary)}</p>
     {advice.look_alike && !res.red_flag && (
-      <p className="border-l-2 border-ink pl-4"><span className="label">{t("result.lookAlikeTitle")}</span><br />{advice.look_alike}</p>
+      <p className="rounded-lg border border-line bg-raised p-4"><span className="font-semibold">{t("result.lookAlikeTitle")}</span><br />{advice.look_alike}</p>
     )}
-    <div className="border-y border-rule">
+    <div className="rounded-lg border border-line bg-panel px-4">
       <Fold title={t("result.about")} open><p>{content("sections.about", sec.about)}</p></Fold>
       <Fold title={t("result.atHome")} open><List items={tips} /></Fold>
       <Fold title={t("result.avoid")}><List items={sec.avoid} /></Fold>
@@ -58,8 +57,8 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
   );
 
   const clinicSection = (
-  <section aria-labelledby="s3" className={`space-y-4 ${prominent ? `border-2 p-5 ${res.urgency === "urgent" ? "border-persimmon" : "border-ink"} bg-enamel` : ""}`}>
-    <SectionHead n={num.clinics} title={t("clinics.title")} id="s3" />
+  <section aria-labelledby="s3" className={`space-y-4 ${prominent ? `rounded-lg border p-5 ${res.urgency === "urgent" ? "border-alert bg-alert/5" : "border-accent/60 bg-panel"}` : ""}`}>
+    <SectionHead title={t("clinics.title")} id="s3" />
     <ClinicFinder urgency={res.urgency!} />
   </section>
   );
@@ -75,9 +74,9 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
       <div className="space-y-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:space-y-0">
         {/* the plate */}
         <figure className="space-y-3 lg:sticky lg:top-6 lg:self-start">
-          <div className="relative border border-ink bg-enamel p-2">
+          <div className="relative rounded-lg border border-edge bg-black p-2 shadow-[0_0_40px_-10px_rgba(139,213,238,0.35)]">
             <div className="relative">
-              <img src={photoUrl} alt={t("result.photoAlt")} className="block w-full" />
+              <img src={photoUrl} alt={t("result.photoAlt")} className="block w-full rounded" />
               {res.heatmap && (
                 <img
                   src={`data:${res.heatmap.mime};base64,${res.heatmap.data_base64}`}
@@ -90,20 +89,20 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
           </div>
           <figcaption className="space-y-3 text-sm">
             <p><span className="label mr-2">{t("result.fig")}</span>{t("result.heatmapLabel")}. {t("result.heatmapNote")}</p>
-            <div className="flex items-center justify-between gap-3 border-t border-rule pt-3">
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
               <span id="heat-label" className="font-semibold">{t("result.heatmapOn")}</span>
               <button
                 type="button" role="switch" aria-checked={showMap} aria-labelledby="heat-label"
                 onClick={() => setShowMap((v) => !v)}
-                className={`relative h-8 w-14 shrink-0 rounded-full border border-ink ${showMap ? "bg-ink" : "bg-enamel"}`}
+                className={`relative h-8 w-14 shrink-0 rounded-full border ${showMap ? "border-accent bg-accent" : "border-edge bg-raised"}`}
               >
-                <span className={`absolute top-0.5 h-6 w-6 rounded-full border border-ink motion-safe:transition-all ${showMap ? "left-[1.7rem] bg-enamel" : "left-0.5 bg-ink"}`} />
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full motion-safe:transition-all ${showMap ? "left-[1.7rem] bg-on-accent" : "left-0.5 bg-muted"}`} />
               </button>
             </div>
             {showMap && (
               <label className="flex items-center gap-3">
                 <span className="shrink-0">{t("result.heatmapStrength")}</span>
-                <input type="range" min={10} max={100} value={strength} onChange={(e) => setStrength(Number(e.target.value))} className="w-full accent-ink" />
+                <input type="range" min={10} max={100} value={strength} onChange={(e) => setStrength(Number(e.target.value))} className="w-full accent-accent" />
               </label>
             )}
           </figcaption>
@@ -112,17 +111,17 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
         {/* the report */}
         <div className="space-y-10">
           <section aria-labelledby="s1" className="space-y-5">
-            <SectionHead n="01" title={t("result.finding")} id="s1" />
+            <SectionHead title={t("result.finding")} id="s1" />
             <p className="font-display text-3xl leading-tight sm:text-4xl">{content("display_name", top.display_name)}</p>
             <div>
               <div className="flex items-baseline justify-between"><span className="label">{t("result.confidence")}</span><span className="font-mono text-2xl">{pct}%</span></div>
-              <div role="meter" aria-label={t("result.confidence")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2 bg-rule">
-                <div className="draw h-full bg-ink" style={{ width: `${pct}%` }} />
+              <div role="meter" aria-label={t("result.confidence")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2 overflow-hidden rounded-full bg-raised">
+                <div className="draw h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-2 text-sm text-muted">{t("result.confidenceNote")}</p>
             </div>
             <UrgencyBadge urgency={res.urgency!} />
-            <details className="border-t border-rule pt-3">
+            <details className="border-t border-line pt-3">
               <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between font-semibold">{t("result.others")}<span aria-hidden className="text-muted">⌄</span></summary>
               <ul className="mt-3 space-y-2">
                 {others.map((p) => (
@@ -137,11 +136,11 @@ export default function Result({ res, photoUrl, redFlag, onStartOver }: {
 
           {prominent ? <>{clinicSection}{adviceSection}</> : <>{adviceSection}{clinicSection}</>}
 
-          {res.deletion_code && <DeletionCode code={res.deletion_code} n="04" />}
+          {res.deletion_code && <DeletionCode code={res.deletion_code} />}
 
-          <div className="space-y-2 border-t border-ink pt-4 text-sm text-muted">
+          <div className="space-y-2 border-t border-line pt-4 text-sm text-muted">
             <p>{t("content.disclaimer", { defaultValue: res.disclaimer })}</p>
-            <p className="font-semibold text-ink">{t("content.see_a_dentist", { defaultValue: res.see_a_dentist })}</p>
+            <p className="font-semibold text-fg">{t("content.see_a_dentist", { defaultValue: res.see_a_dentist })}</p>
           </div>
           <Button variant="secondary" onClick={onStartOver}>{t("common.startOver")}</Button>
         </div>

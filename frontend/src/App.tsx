@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Route, Routes } from "react-router-dom";
 import { analyze, ApiError } from "./api";
 import Layout from "./components/Layout";
-import { Footer } from "./components/ui";
+import { Footer, ProgressTrack } from "./components/ui";
 import Analyzing from "./screens/Analyzing";
 import Capture, { type Photo } from "./screens/Capture";
 import Consent, { type ConsentState } from "./screens/Consent";
@@ -20,6 +20,7 @@ import type { AnalyzeResponse } from "./types";
 
 type Step = "landing" | "consent" | "capture" | "redflag" | "analyzing" | "result" | "problem";
 const NUMBERED: Step[] = ["consent", "capture", "redflag", "result"];
+const STEP_KEY: Record<string, string> = { consent: "agree", capture: "photo", redflag: "question", result: "result" };
 
 export default function App() {
   return (
@@ -91,29 +92,22 @@ function Flow() {
 
   return (
     <>
-      <div className="flex items-baseline justify-end">
-        {n > 0 && <span className="label pt-3" aria-label={t("common.stepOf", { n, total: NUMBERED.length })}>{`0${n} / 0${NUMBERED.length}`}</span>}
-      </div>
-      <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
-        <aside aria-hidden className="hidden pt-10 lg:block">
-          <p className="font-display text-[8rem] leading-none text-ink/15">{n > 0 ? `0${n}` : "00"}</p>
-        </aside>
-        <div className="pt-4 lg:pt-10">
-          {step === "landing" && <Landing onStart={() => setStep("consent")} />}
-          {step === "consent" && <Consent initial={consent} onAgree={(c, id) => { setConsent({ ...c, id }); setStep("capture"); }} />}
-          {step === "capture" && (
-            <Capture photo={photo} onPhoto={setPhoto} onUse={() => setStep("redflag")} onRetake={() => setPhoto(null)} />
-          )}
-          {step === "redflag" && <RedFlag onAnswer={(v) => { setRedFlag(v); run(v); }} />}
-          {step === "analyzing" && <Analyzing onCancel={cancel} />}
-          {step === "result" && result && photo && (
-            <Result res={result} photoUrl={photo.url} redFlag={redFlag === true} onStartOver={startOver} />
-          )}
-          {step === "problem" && problem && (
-            <Problem info={problem} redFlag={redFlag === true} deletionCode={deletionCode} onRetry={() => run(redFlag)} onRetake={retake} onStartOver={startOver} />
-          )}
-          {(step === "landing" || step === "consent" || step === "capture" || step === "redflag" || step === "analyzing") && <Footer />}
-        </div>
+      {n > 0 && <ProgressTrack n={n} total={NUMBERED.length} labels={NUMBERED.map((k) => t(`steps.${STEP_KEY[k]}`))} />}
+      <div className="pt-6 sm:pt-10">
+        {step === "landing" && <Landing onStart={() => setStep("consent")} />}
+        {step === "consent" && <Consent initial={consent} onAgree={(c, id) => { setConsent({ ...c, id }); setStep("capture"); }} />}
+        {step === "capture" && (
+          <Capture photo={photo} onPhoto={setPhoto} onUse={() => setStep("redflag")} onRetake={() => setPhoto(null)} />
+        )}
+        {step === "redflag" && <RedFlag onAnswer={(v) => { setRedFlag(v); run(v); }} />}
+        {step === "analyzing" && photo && <Analyzing photoUrl={photo.url} onCancel={cancel} />}
+        {step === "result" && result && photo && (
+          <Result res={result} photoUrl={photo.url} redFlag={redFlag === true} onStartOver={startOver} />
+        )}
+        {step === "problem" && problem && (
+          <Problem info={problem} redFlag={redFlag === true} deletionCode={deletionCode} onRetry={() => run(redFlag)} onRetake={retake} onStartOver={startOver} />
+        )}
+        {(step === "landing" || step === "consent" || step === "capture" || step === "redflag" || step === "analyzing") && <Footer />}
       </div>
     </>
   );

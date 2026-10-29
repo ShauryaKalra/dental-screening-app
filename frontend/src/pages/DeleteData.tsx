@@ -39,7 +39,7 @@ export default function DeleteData() {
           <input
             id="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={64} autoComplete="off" spellCheck={false}
             placeholder="XXXX-XXXX-XXXX-XXXX" aria-describedby="code-hint"
-            className="min-h-12 w-full rounded border border-ink bg-enamel px-3 font-mono text-lg tracking-wider"
+            className="min-h-12 w-full rounded border border-edge bg-panel px-3 text-fg font-mono text-lg tracking-wider"
           />
           <p id="code-hint" className="text-sm text-muted">{t("deleteData.hint")}</p>
           <Button type="submit" disabled={phase === "working" || code.trim().length < 4}>{t("deleteData.submit")}</Button>
@@ -47,16 +47,16 @@ export default function DeleteData() {
         <div role="status" aria-live="polite" className="space-y-2">
           {phase === "working" && <p className="font-semibold">{t("deleteData.working")}</p>}
           {phase === "done" && (
-            <div className="border-2 border-ink bg-sage p-4">
+            <div className="rounded-lg border border-ok/60 bg-ok/10 p-4">
               <p className="font-semibold">{t("deleteData.done", { count })}</p>
               <p className="mt-1 text-sm">{t("deleteData.doneNote")}</p>
             </div>
           )}
-          {phase === "not_found" && <p className="font-semibold text-persimmon">{t("deleteData.notFound")}</p>}
-          {phase === "rate_limited" && <p className="font-semibold text-persimmon">{t("deleteData.rateLimited")}</p>}
-          {phase === "error" && <p className="font-semibold text-persimmon">{t("deleteData.error")}</p>}
+          {phase === "not_found" && <p className="font-semibold text-alert">{t("deleteData.notFound")}</p>}
+          {phase === "rate_limited" && <p className="font-semibold text-alert">{t("deleteData.rateLimited")}</p>}
+          {phase === "error" && <p className="font-semibold text-alert">{t("deleteData.error")}</p>}
         </div>
-        <div className="space-y-2 border-t border-rule pt-4 text-sm text-muted">
+        <div className="space-y-2 border-t border-line pt-4 text-sm text-muted">
           <p>{t("deleteData.limits")}</p>
           <p>{t("deleteData.lost")}</p>
         </div>

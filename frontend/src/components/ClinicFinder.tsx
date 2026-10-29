@@ -9,7 +9,7 @@ const FAILED: Phase[] = ["denied", "unavailable", "timeout", "unsupported", "err
 const FALLBACK_SEARCH = "https://www.google.com/maps/search/dentist+near+me";
 const FALLBACK_HOSPITAL = "https://www.google.com/maps/search/emergency+hospital+near+me";
 
-const linkCls = "font-semibold underline underline-offset-4";
+const linkCls = "font-semibold text-accent underline underline-offset-4";
 
 export default function ClinicFinder({ urgency }: { urgency: Urgency }) {
   const { t } = useTranslation();
@@ -69,13 +69,13 @@ export default function ClinicFinder({ urgency }: { urgency: Urgency }) {
           <p>{t(urgency === "routine" ? "clinics.intro" : "clinics.introSoon")}</p>
           <p className="text-sm text-muted">{t("clinics.whyLocation")}</p>
           <Button onClick={useMyLocation} disabled={busy} className="w-full sm:w-auto">{t("clinics.useLocation")}</Button>
-          <form onSubmit={searchPlace} className="space-y-2 border-t border-rule pt-4">
+          <form onSubmit={searchPlace} className="space-y-2 border-t border-line pt-4">
             <label htmlFor="place" className="font-semibold">{t("clinics.placeLabel")}</label>
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 id="place" type="text" value={place} onChange={(e) => setPlace(e.target.value)} maxLength={100}
                 autoComplete="off" placeholder={t("clinics.placeHint")}
-                className="min-h-12 w-full rounded border border-ink bg-enamel px-3 sm:flex-1"
+                className="min-h-12 w-full rounded border border-edge bg-panel px-3 text-fg sm:flex-1"
               />
               <Button type="submit" variant="secondary" disabled={busy || place.trim().length < 2}>{t("clinics.placeSearch")}</Button>
             </div>
@@ -86,9 +86,9 @@ export default function ClinicFinder({ urgency }: { urgency: Urgency }) {
 
       <div role="status" aria-live="polite">
         {busy && <p className="font-semibold">{t(phase === "locating" ? "clinics.locating" : "clinics.loading")}</p>}
-        {failed && <p className="font-semibold text-persimmon">{t(`clinics.${phase}`)}</p>}
+        {failed && <p className="font-semibold text-alert">{t(`clinics.${phase}`)}</p>}
       </div>
-      {busy && <div aria-hidden className="space-y-2 motion-safe:animate-pulse"><div className="h-16 bg-rule" /><div className="h-16 bg-rule" /></div>}
+      {busy && <div aria-hidden className="space-y-2 motion-safe:animate-pulse"><div className="h-16 bg-line" /><div className="h-16 bg-line" /></div>}
 
       {phase === "done" && data && (
         <>
@@ -97,7 +97,7 @@ export default function ClinicFinder({ urgency }: { urgency: Urgency }) {
             <p className="text-sm text-muted">{t("clinics.widened", { km: data.radius_m / 1000 })}</p>
           )}
           {data.clinics.length > 0 && (
-            <ul aria-label={t("clinics.list")} className="divide-y divide-rule border-y border-rule">
+            <ul aria-label={t("clinics.list")} className="divide-y divide-line border-y border-line">
               {data.clinics.map((c) => (
                 <li key={`${c.lat},${c.lng},${c.name}`} className="space-y-1 py-4">
                   <div className="flex items-baseline justify-between gap-3">
@@ -127,12 +127,12 @@ export default function ClinicFinder({ urgency }: { urgency: Urgency }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         {urgency === "urgent" && (
           <a href={hospitalUrl} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center rounded border border-persimmon bg-persimmon px-6 py-3 font-semibold text-enamel">
+            className="inline-flex min-h-12 items-center justify-center rounded border border-alert bg-alert px-6 py-3 font-semibold text-on-accent">
             {t("clinics.hospital")}
           </a>
         )}
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center justify-center rounded border border-ink px-6 py-3 font-semibold hover:bg-ink hover:text-enamel">
+          className="inline-flex min-h-12 items-center justify-center rounded border border-edge px-6 py-3 font-semibold hover:border-accent hover:text-accent">
           {t("clinics.searchMaps")}
         </a>
         {phase === "done" && <Button variant="ghost" onClick={() => { setPhase("idle"); setData(null); }}>{t("clinics.searchAgain")}</Button>}
