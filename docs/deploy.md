@@ -47,7 +47,7 @@ The image contains the original model. Retrained models are written to `/data/re
 - **One worker.** The model is loaded once, and the rate limiter and clinic cache live in the process. Do not raise `--workers`; run more containers behind a shared limiter (for example Redis) if you ever need more capacity.
 - **Memory:** plan for roughly 1 GB per container (PyTorch CPU plus the model).
 - **Logs** go to stdout as JSON with a fixed set of fields and no personal data. Your host or proxy may still log visitor IP addresses. Decide that, and say so in the privacy policy (a placeholder is already there).
-- **Public Overpass servers** are often slow or unreachable. The clinic finder then falls back to a Google Maps link. For something steadier, run your own Overpass or set a Google key.
+- **Public Overpass servers** are often slow or unreachable. The clinic finder then retries on Nominatim, and only if that also fails falls back to a Google Maps link. For something steadier, run your own Overpass or set a Google key.
 - **CORS:** with the single-origin setup no cross-origin access is needed. If you host the frontend elsewhere, list its origin in `ALLOWED_ORIGINS`; the reviewer cookie is not sent cross-origin by design.
 
 ## What a test deployment can skip, and a launch cannot

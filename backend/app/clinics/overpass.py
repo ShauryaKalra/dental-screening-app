@@ -46,7 +46,7 @@ class OverpassProvider:
 
     async def search(self, lat: float, lng: float, radius_m: int, limit: int) -> list[RawClinic]:
         try:
-            res = await self.client.post(self.url, data={"data": build_query(lat, lng, radius_m)})
+            res = await self.client.post(self.url, data={"data": build_query(lat, lng, radius_m)}, timeout=6)   # short, so the backup still fits
             res.raise_for_status()
             return parse(res.json()["elements"])
         except (httpx.HTTPError, KeyError, ValueError, TypeError) as e:
