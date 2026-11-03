@@ -13,8 +13,10 @@ from .base import (
     hospital_url,
     maps_search_url,
 )
+from .fallback import FallbackProvider
 from .google import GooglePlacesProvider
 from .maps_link import MapsLinkProvider
+from .nominatim import NominatimProvider
 from .overpass import OverpassProvider
 
 log = logging.getLogger("dental.clinics")
@@ -31,7 +33,7 @@ def choose_provider(name: str, client: httpx.AsyncClient, google_key: str | None
     if name == "google" or (name == "auto" and google_key):
         return GooglePlacesProvider(client, google_key)  # type: ignore[arg-type]
     if name in ("auto", "overpass"):
-        return OverpassProvider(client, overpass_url)
+        return FallbackProvider(OverpassProvider(client, overpass_url), NominatimProvider(client))
     return MapsLinkProvider()
 
 
